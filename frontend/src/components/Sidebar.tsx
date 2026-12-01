@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import {
   LayoutGrid, Briefcase, Users, FileText, Calendar,
-  ClipboardList, BarChart2, Settings, Zap, LogOut,
+  ClipboardList, BarChart2, Settings, LogOut,
   type LucideIcon
 } from 'lucide-react';
 import { NAV_ITEMS, type NavItem } from '../data';
@@ -94,10 +94,10 @@ export default function Sidebar({ activeNav, onNavChange }: SidebarProps) {
         style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 6px', marginBottom: 36 }}
       >
         <div style={{
-          width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg,#4f8ef7,#a855f7)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          width: 36, height: 36, borderRadius: 10, background: '#ffffff',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 2, overflow: 'hidden',
         }}>
-          <Zap size={18} color="#fff" fill="#fff" />
+          <img src="/favicon.png" alt="TradieFlow logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
         </div>
         <div>
           <div style={{ fontSize: 16, fontWeight: 800, color: '#f1f5f9', letterSpacing: '-0.3px' }}>TradieFlow</div>

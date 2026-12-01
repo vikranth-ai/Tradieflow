@@ -149,7 +149,9 @@ function Brand() {
     const navigate = useNavigate();
     return (
         <button className="settings-brand" onClick={() => navigate("dashboard")}>
-            <span className="settings-brand-mark">T</span>
+            <span className="settings-brand-mark">
+                <img src="/favicon.png" alt="TradieFlow logo" className="settings-brand-img" />
+            </span>
             <span>
                 Tradie<b>Flow</b>
             </span>

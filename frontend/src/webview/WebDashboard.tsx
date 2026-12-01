@@ -221,7 +221,7 @@ function Logo() {
   return (
     <div className="logo">
       <span className="logo-mark">
-        <Icon name="spark" size={22} />
+        <img src="/favicon.png" alt="TradieFlow logo" className="logo-img" />
       </span>
       <span className="logo-type">
         Tradie<span>Flow</span>

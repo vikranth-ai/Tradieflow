@@ -95,10 +95,7 @@ function Logo({ compact = false }: { compact?: boolean }) {
     return (
         <div className={`brand ${compact ? "brand-compact" : ""}`} aria-label="TradieFlow">
             <span className="brand-mark">
-                <svg viewBox="0 0 32 32" aria-hidden="true">
-                    <path d="M8 8h16v5H8zM13 13h6v13h-6z" />
-                    <path d="M7 5h18v4H7z" className="mark-accent" />
-                </svg>
+                <img src="/favicon.png" alt="TradieFlow logo" className="brand-logo-img" />
             </span>
             <span className="brand-name">
                 Tradie<span>Flow</span>

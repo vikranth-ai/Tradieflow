@@ -375,9 +375,14 @@ function Dashboard() {
                 </div>
 
                 <header className="topbar">
-                    <div className="greeting">
-                        <p>Good morning, John</p>
-                        <span>Hastings Electrical Co.</span>
+                    <div className="topbar-brand">
+                        <span className="topbar-logo-mark">
+                            <img src="/favicon.png" alt="TradieFlow logo" className="topbar-logo-img" />
+                        </span>
+                        <div className="greeting">
+                            <p>Good morning, John</p>
+                            <span>Hastings Electrical Co.</span>
+                        </div>
                     </div>
                     <div className="header-actions">
                         <button

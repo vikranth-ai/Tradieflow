@@ -107,16 +107,46 @@
         gap: 8px;
     }
 
+    .topbar-brand {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .topbar-logo-mark {
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        padding: 2px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-medium);
+        background: var(--paper-0);
+    }
+
+    .topbar-logo-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+
     .greeting {
         min-width: 0;
     }
 
     .greeting p {
         margin: 0 0 4px;
+        overflow: hidden;
         color: var(--text);
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 800;
         letter-spacing: -0.5px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .greeting span {

@@ -124,12 +124,21 @@
 .logo-mark {
   width: 36px;
   height: 36px;
+  padding: 2px;
+  overflow: hidden;
   display: grid;
   place-items: center;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-medium);
-  color: var(--text-on-primary);
-  background: var(--action-primary);
+  background: var(--paper-0);
   box-shadow: var(--shadow-none);
+}
+
+.logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .logo-type {
@@ -1344,7 +1353,7 @@ footer span {
 }
 
 .auth-brand .logo-mark {
-  color: var(--ink-900);
+  border-color: transparent;
   background: var(--paper-0);
   box-shadow: var(--shadow-none);
 }
