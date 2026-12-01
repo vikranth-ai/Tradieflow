@@ -1,0 +1,228 @@
+/* TradieFlow Central Design Tokens (Source of Truth: docs/DESIGN.md) */
+
+@theme {
+  /* Fonts */
+  --font-heading: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Public Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Colours — Ink & Paper Primitives */
+  --color-ink-900: #16212B;
+  --color-ink-700: #3A4856;
+  --color-ink-500: #5D6B78;
+  --color-ink-400: #7C8995;
+  --color-ink-300: #AEB8C2;
+  --color-line: #D5DADF;
+  --color-line-soft: #E7EAED;
+
+  --color-paper-0: #FFFFFF;
+  --color-paper-50: #F4F6F6;
+  --color-paper-100: #E9EDEE;
+
+  /* Safety Orange (Primary Action Only) */
+  --color-orange-500: #F26B1D;
+  --color-orange-600: #D95510;
+  --color-orange-700: #B13F00;
+  --color-orange-50: #FFF0E5;
+
+  /* Status Palette */
+  --color-status-blue-text: #1F5FA8;
+  --color-status-blue-fill: #E6EFF8;
+  --color-status-teal-text: #0F6B6B;
+  --color-status-teal-fill: #DFF1F0;
+  --color-status-green-text: #1B7A43;
+  --color-status-green-fill: #E4F3EA;
+  --color-status-amber-text: #8A5A00;
+  --color-status-amber-fill: #FBF0D9;
+  --color-status-red-text: #B3261E;
+  --color-status-red-fill: #FBE9E7;
+  --color-status-grey-text: #3A4856;
+  --color-status-grey-fill: #E9EDEE;
+
+  /* Semantic Colours */
+  --color-text-primary: var(--ink-900);
+  --color-text-secondary: var(--ink-500);
+  --color-text-on-primary: var(--ink-900);
+  --color-text-link: var(--orange-700);
+  --color-text-error: var(--status-red-text);
+  --color-surface-canvas: var(--paper-50);
+  --color-surface-raised: var(--paper-0);
+  --color-surface-sunken: var(--paper-100);
+  --color-border-control: var(--ink-400);
+  --color-border-subtle: var(--line);
+  --color-action-primary: var(--orange-500);
+  --color-action-primary-pressed: var(--orange-600);
+  --color-action-destructive: var(--status-red-text);
+
+  /* Radii */
+  --radius-none: 0px;
+  --radius-small: 4px;
+  --radius-medium: 8px;
+  --radius-large: 16px;
+  --radius-round: 50%;
+
+  /* Shadows */
+  --shadow-none: none;
+  --shadow-overlay: 0 8px 24px rgba(22, 33, 43, 0.16);
+}
+
+:root {
+  /* Palette: Ink (text & borders) */
+  --ink-900: #16212B;
+  --ink-700: #3A4856;
+  --ink-500: #5D6B78;
+  --ink-400: #7C8995;
+  --ink-300: #AEB8C2;
+  --line: #D5DADF;
+  --line-soft: #E7EAED;
+
+  /* Palette: Paper (surfaces) */
+  --paper-0: #FFFFFF;
+  --paper-50: #F4F6F6;
+  --paper-100: #E9EDEE;
+
+  /* Palette: Safety Orange (primary action only) */
+  --orange-500: #F26B1D;
+  --orange-600: #D95510;
+  --orange-700: #B13F00;
+  --orange-50: #FFF0E5;
+
+  /* Palette: Status Pairs */
+  --status-blue-text: #1F5FA8;
+  --status-blue-fill: #E6EFF8;
+  --status-teal-text: #0F6B6B;
+  --status-teal-fill: #DFF1F0;
+  --status-green-text: #1B7A43;
+  --status-green-fill: #E4F3EA;
+  --status-amber-text: #8A5A00;
+  --status-amber-fill: #FBF0D9;
+  --status-red-text: #B3261E;
+  --status-red-fill: #FBE9E7;
+  --status-grey-text: #3A4856;
+  --status-grey-fill: #E9EDEE;
+
+  /* Semantic Colour Tokens */
+  --text-primary: var(--ink-900);
+  --text-secondary: var(--ink-500);
+  --text-strong: var(--ink-700);
+  --text-on-primary: var(--ink-900);
+  --text-on-dark: var(--paper-0);
+  --text-link: var(--orange-700);
+  --text-error: var(--status-red-text);
+  --text-warning: var(--status-amber-text);
+  --text-success: var(--status-green-text);
+
+  --surface-canvas: var(--paper-50);
+  --surface-raised: var(--paper-0);
+  --surface-sunken: var(--paper-100);
+  --surface-selected-tint: var(--orange-50);
+
+  --border-control: var(--ink-400);
+  --border-control-hover: var(--ink-700);
+  --border-focus: var(--ink-900);
+  --border-subtle: var(--line);
+  --border-list: var(--line-soft);
+
+  --action-primary: var(--orange-500);
+  --action-primary-pressed: var(--orange-600);
+  --action-secondary-border: var(--ink-900);
+  --action-destructive: var(--status-red-text);
+  --action-destructive-text: var(--paper-0);
+
+  --focus-ring: var(--ink-900);
+  --focus-ring-inverse: var(--paper-0);
+  --scrim: rgba(22, 33, 43, 0.4);
+
+  /* Typography */
+  --font-heading: "Archivo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Public Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --text-title-xl: 32px;
+  --lh-title-xl: 38px;
+  --text-title-lg: 28px;
+  --lh-title-lg: 34px;
+  --text-title: 22px;
+  --lh-title: 28px;
+  --text-heading: 18px;
+  --lh-heading: 24px;
+  --text-body-lg: 18px;
+  --lh-body-lg: 26px;
+  --text-body: 16px;
+  --lh-body: 24px;
+  --text-body-sm: 14px;
+  --lh-body-sm: 20px;
+  --text-label: 14px;
+  --lh-label: 20px;
+  --text-caption: 12px;
+  --lh-caption: 16px;
+  --text-money: 16px;
+  --lh-money: 24px;
+  --text-money-lg: 28px;
+  --lh-money-lg: 32px;
+  --text-money-xl: 36px;
+  --lh-money-xl: 40px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-heading-lg: -0.02em;
+  --measure-prose: 70ch;
+  --measure-empty: 60ch;
+
+  /* Spacing Scale (4px base unit) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radii by Role */
+  --radius-none: 0px;
+  --radius-small: 4px;
+  --radius-medium: 8px;
+  --radius-large: 16px;
+  --radius-round: 50%;
+
+  /* Elevation & Borders */
+  --shadow-none: none;
+  --shadow-bar: 0 2px 10px rgba(22, 33, 43, 0.08);
+  --shadow-button: 0 2px 6px rgba(22, 33, 43, 0.16);
+  --shadow-card: 0 3px 10px rgba(22, 33, 43, 0.09), 0 1px 3px rgba(22, 33, 43, 0.06);
+  --shadow-card-hover: 0 8px 22px rgba(22, 33, 43, 0.14), 0 2px 6px rgba(22, 33, 43, 0.08);
+  --shadow-overlay: 0 8px 24px rgba(22, 33, 43, 0.16);
+  --focus-outline: 2px solid var(--focus-ring);
+  --focus-offset: 2px;
+
+  /* Motion */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 320ms;
+  --duration-skeleton: 1400ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Breakpoints & Layout Constants */
+  --bp-tablet: 640px;
+  --bp-desktop: 1024px;
+  --layout-max: 1280px;
+  --layout-form: 560px;
+  --layout-doc: 960px;
+  --layout-auth: 400px;
+  --sidebar-width: 240px;
+  --rail-width: 72px;
+  --tabbar-height: 64px;
+  --appbar-height: 56px;
+  --drawer-width: 480px;
+  --modal-max: 480px;
+  --touch-min: 44px;
+  --control-compact: 40px;
+  --control-default: 48px;
+  --control-large: 56px;
+}
