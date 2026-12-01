@@ -12,13 +12,16 @@ The repository is organized as a decoupled full-stack workspace:
 
 ```
 Tradie-flow/
-├── frontend/             # Client Application (React 18/19 + Vite 6 + Tailwind CSS v4)
+├── frontend/             # Client Application (React 18 + Vite 6 + Tailwind CSS v4)
+│   ├── src/webview/      # Desktop Web Dashboard UI
+│   ├── src/mobileview/   # Native Mobile App UI (Auth, Dashboard, Jobs, Quotes, Customers, Settings)
+│   └── src/theme.css     # Central DESIGN.md tokens (colours, typography, spacing, shadows)
 ├── backend/              # REST API Server (Node.js + Express + TypeScript)
-├── docs/                 # Documentation (AGENTS.md, FILESTRUCTURE.md, IMPLEMENTATION.md, PROJECT_PLAN.md)
-├── .venv/                # Python Virtual Environment
-├── .env                  # Root consolidated environment configuration
+├── docs/                 # Documentation (DESIGN.md, PRD.md, AGENTS.md, FILESTRUCTURE.md, IMPLEMENTATION.md, PROJECT_PLAN.md)
+├── PRD.md                # Root Product Requirements Document (Phase 1 MVP)
 ├── .env.example          # Root environment template
 ├── package.json          # Root convenience runner scripts
+├── tsconfig.json         # Workspace TypeScript config
 └── requirements.txt      # Python dependencies and system requirements
 ```
 
@@ -42,26 +45,27 @@ When cloning this repository to a new machine:
 
 ```bash
 # Clone via HTTPS
-git clone https://github.com/<YOUR_USERNAME>/<YOUR_REPOSITORY>.git
+git clone https://github.com/vikranth-ai/Tradieflow.git
 
 # Or clone via SSH
-git clone git@github.com:<YOUR_USERNAME>/<YOUR_REPOSITORY>.git
+git clone git@github.com:vikranth-ai/Tradieflow.git
 
 # Navigate into the project folder
-cd Tradie-flow
+cd Tradieflow
 ```
-
-> **Note:** Replace `<YOUR_USERNAME>/<YOUR_REPOSITORY>` with your actual GitHub username and repository name once created.
 
 ### 2. Pulling the Latest Updates
 To fetch and merge the latest changes from the remote repository:
 
 ```bash
-# Check current status
+# Check current status and branch
 git status
 
-# Pull the latest changes from the main branch
+# Pull the latest changes from main
 git pull origin main
+
+# Or pull from the integration branch
+git pull origin develop
 ```
 
 ---
@@ -174,38 +178,26 @@ npm run build:backend
 
 ---
 
-## 📌 Pushing to GitHub (First-Time Repository Setup)
+## 🌿 Git Branching Workflow
 
-When you create your GitHub repository, initialize the remote and push your code with these steps:
+- `main`: Stable, production-ready baseline (`https://github.com/vikranth-ai/Tradieflow`)
+- `develop`: Integration branch for completed frontend and backend features
+- `feat/<name>` / `fix/<name>`: Short-lived working branches created off `develop`
 
 ```bash
-# 1. Initialize git (if not already initialized)
-git init
-
-# 2. Add all files
-git add .
-
-# 3. Commit changes
-git commit -m "Initial commit: TradieFlow full-stack application setup"
-
-# 4. Set branch to main
-git branch -M main
-
-# 5. Link your GitHub remote repository
-git remote add origin https://github.com/<YOUR_USERNAME>/<YOUR_REPOSITORY>.git
-
-# 6. Push to GitHub
-git push -u origin main
+# Start a new feature branch off develop
+git checkout develop
+git checkout -b feat/backend-api
 ```
-
-*(Once the repository is pushed, this README will be updated with the exact repository URL).*
 
 ---
 
 ## 📚 Documentation Reference
 
-For more technical and architectural details, refer to the documents in the `docs/` folder:
-- **[docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)**: Product understanding, MVP feature list, and roadmap.
-- **[docs/FILESTRUCTURE.md](docs/FILESTRUCTURE.md)**: Exhaustive component inventory, layout specs, and motion guidelines.
+For more technical, design, and architectural details, refer to the repository documentation:
+- **[PRD.md](PRD.md)** / **[docs/PRD.md](docs/PRD.md)**: Phase 1 MVP Product Requirements Document.
+- **[docs/DESIGN.md](docs/DESIGN.md)**: Visual design system, tokens, typography, and UX specifications.
+- **[docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)**: Product overview, MVP feature breakdown, and roadmap.
+- **[docs/FILESTRUCTURE.md](docs/FILESTRUCTURE.md)**: Component inventory, layout specs, and directory layout.
 - **[docs/AGENTS.md](docs/AGENTS.md)**: Operational guide and Tailwind CSS v4 styling rules.
-- **[docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)**: Technical changelog and historical implementation records.
+- **[docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)**: Technical changelog and implementation log.
