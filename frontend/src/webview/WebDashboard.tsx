@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import CalendarPage from "./components/Calendar";
 
 type IconName =
   | "activity"
@@ -239,7 +240,7 @@ function Sidebar({
   open: boolean;
   close: () => void;
   active: string;
-  onNavigate: (view: "dashboard" | "auth" | "settings" | "customers" | "jobs" | "quotations") => void;
+  onNavigate: (view: "dashboard" | "auth" | "settings" | "customers" | "jobs" | "quotations" | "calendar") => void;
   onLogout: () => void;
 }) {
   return (
@@ -267,6 +268,7 @@ function Sidebar({
                 if (label === "Customers") onNavigate("customers");
                 if (label === "Jobs") onNavigate("jobs");
                 if (label === "Quotations") onNavigate("quotations");
+                if (label === "Calendar") onNavigate("calendar");
                 close();
               }}
             >
@@ -664,7 +666,7 @@ const calendarDays = [
   28, 29, 30, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
   25, 26, 27, 28, 29, 30, 31, 1,
 ];
-function CalendarCard() {
+function CalendarCard({ onOpenCalendar }: { onOpenCalendar?: () => void }) {
   return (
     <section className="card calendar-card">
       <div className="calendar-head">
@@ -713,7 +715,7 @@ function CalendarCard() {
             <span>Sarah Williams · 2 hrs</span>
           </div>
         </div>
-        <button className="schedule-more">+ 1 more job today</button>
+        <button className="schedule-more" onClick={onOpenCalendar}>+ 1 more job today</button>
       </div>
     </section>
   );
@@ -2546,7 +2548,7 @@ function LogoutModal({ close, confirm }: { close: () => void; confirm: () => voi
 
 export default function App() {
   const [mobileNav, setMobileNav] = useState(false);
-  const [view, setView] = useState<"dashboard" | "auth" | "settings" | "customers" | "jobs" | "quotations">("dashboard");
+  const [view, setView] = useState<"dashboard" | "auth" | "settings" | "customers" | "jobs" | "quotations" | "calendar">("dashboard");
   const [logoutOpen, setLogoutOpen] = useState(false);
   if (view === "auth") return <AuthFlow onDashboard={() => setView("dashboard")} />;
   return (
@@ -2561,7 +2563,19 @@ export default function App() {
       <div className="main-shell">
         <Header
           onMenu={() => setMobileNav(true)}
-          title={view === "settings" ? "Settings" : view === "customers" ? "Customers" : view === "jobs" ? "Jobs" : view === "quotations" ? "Quotations" : "Dashboard"}
+          title={
+            view === "settings"
+              ? "Settings"
+              : view === "customers"
+                ? "Customers"
+                : view === "jobs"
+                  ? "Jobs"
+                  : view === "quotations"
+                    ? "Quotations"
+                    : view === "calendar"
+                      ? "Calendar"
+                      : "Dashboard"
+          }
           subtitle={
             view === "settings"
               ? "Manage your business profile and preferences."
@@ -2571,10 +2585,27 @@ export default function App() {
                   ? "Plan, schedule and track work from start to finish."
                   : view === "quotations"
                     ? "Create, send and track professional quotations."
-                    : "Good morning, John — here’s what’s happening today."
+                    : view === "calendar"
+                      ? "Plan jobs and spot scheduling conflicts."
+                      : "Good morning, John — here’s what’s happening today."
           }
         />
-        {view === "settings" ? <SettingsPage /> : view === "customers" ? <CustomersPage /> : view === "jobs" ? <JobsPage /> : view === "quotations" ? <QuotationsPage /> : <main>
+        {view === "settings" ? (
+          <SettingsPage />
+        ) : view === "customers" ? (
+          <CustomersPage />
+        ) : view === "jobs" ? (
+          <JobsPage />
+        ) : view === "quotations" ? (
+          <QuotationsPage />
+        ) : view === "calendar" ? (
+          <CalendarPage
+            renderIcon={(name, size) => <Icon name={name} size={size} />}
+            renderStatus={(status) => <JobStatusPill status={status} />}
+            onAddJob={() => setView("jobs")}
+          />
+        ) : (
+          <main>
           <div className="mobile-greeting">
             <p>Good morning, John</p>
             <span>Here’s what’s happening today.</span>
@@ -2591,7 +2622,7 @@ export default function App() {
           </section>
           <div className="dashboard-grid primary-grid">
             <UpcomingJobs />
-            <CalendarCard />
+            <CalendarCard onOpenCalendar={() => setView("calendar")} />
           </div>
           <div className="dashboard-grid lower-grid">
             <QuotesCard />
@@ -2600,7 +2631,8 @@ export default function App() {
           <footer>
             Showing business data updated just now <span>·</span> All amounts in AUD
           </footer>
-        </main>}
+        </main>
+        )}
       </div>
       {logoutOpen && (
         <LogoutModal

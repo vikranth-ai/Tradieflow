@@ -812,6 +812,7 @@ function Settings() {
                             ["Jobs", "jobs", "jobs"],
                             ["Quotes", "document", "quotes"],
                             ["Customers", "customers", "customers"],
+                            ["Calendar", "calendar", "calendar"],
                         ] as [string, IconName, MobilePage][]
                     ).map(([label, icon, target]) => (
                         <button
@@ -998,6 +999,7 @@ function Settings() {
                         ["Jobs", "jobs", "jobs"],
                         ["Quotes", "document", "quotes"],
                         ["Customers", "customers", "customers"],
+                        ["Calendar", "calendar", "calendar"],
                         ["Settings", "more", "settings"],
                     ] as [string, IconName, MobilePage][]
                 ).map(([label, icon, target]) => (

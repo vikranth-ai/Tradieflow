@@ -311,6 +311,7 @@ function BottomNav() {
                     ["Jobs", "jobs", "jobs"],
                     ["Quotes", "quote", "quotes"],
                     ["Customers", "customers", "customers"],
+                    ["Calendar", "calendar", "calendar"],
                     ["Settings", "more", "settings"],
                 ] as [string, IconName, MobilePage][]
             ).map(([label, icon, target]) => (
@@ -382,6 +383,7 @@ function JobList({
     onCreate: () => void;
     onOpen: (job: Job) => void;
 }) {
+    const navigate = useNavigate();
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState<"All" | JobStatus>("All");
     const [dateFilter, setDateFilter] = useState("All dates");
@@ -413,9 +415,14 @@ function JobList({
                         open jobs
                     </span>
                 </div>
-                <button onClick={onCreate} aria-label="Create job">
-                    <Icon name="plus" size={24} />
-                </button>
+                <div className="jobs-header-actions">
+                    <button onClick={() => navigate("calendar")} aria-label="Open calendar">
+                        <Icon name="calendar" size={22} />
+                    </button>
+                    <button onClick={onCreate} aria-label="Create job">
+                        <Icon name="plus" size={24} />
+                    </button>
+                </div>
             </header>
             <section className="jobs-list-toolbar">
                 <Search value={search} onChange={setSearch} />

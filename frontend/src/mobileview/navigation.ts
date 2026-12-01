@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-export type MobilePage = "auth" | "dashboard" | "jobs" | "quotes" | "customers" | "settings";
+export type MobilePage = "auth" | "dashboard" | "jobs" | "quotes" | "customers" | "calendar" | "settings";
 
 export type NavigateFn = (page: MobilePage) => void;
 

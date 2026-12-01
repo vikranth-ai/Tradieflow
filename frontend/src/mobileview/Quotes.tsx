@@ -605,6 +605,7 @@ function QuoteBottomNav() {
                     ["Jobs", "jobs", "jobs"],
                     ["Quotes", "quote", "quotes"],
                     ["Customers", "customers", "customers"],
+                    ["Calendar", "calendar", "calendar"],
                     ["Settings", "more", "settings"],
                 ] as [string, IconName, MobilePage][]
             ).map(([label, icon, pageKey]) => (

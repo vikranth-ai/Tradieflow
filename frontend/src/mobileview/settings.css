@@ -256,17 +256,18 @@
     left: 50%;
     width: min(100%, 393px);
     min-height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
-    padding: 0 var(--space-1) env(safe-area-inset-bottom);
+    padding: 0 2px env(safe-area-inset-bottom);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     transform: translateX(-50%);
     border-top: 1px solid var(--border-subtle);
     background: var(--surface-raised);
 }
 
 .settings-bottom-nav button {
+    min-width: 0;
     min-height: var(--tabbar-height);
-    padding: var(--space-1) 2px;
+    padding: var(--space-1) 1px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -276,9 +277,10 @@
     border-radius: var(--radius-none);
     color: var(--text-secondary);
     background: transparent;
-    font-size: var(--text-caption);
+    font-size: 11px;
     line-height: var(--lh-caption);
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .settings-bottom-nav button.active {

@@ -252,21 +252,31 @@ function StatCard({
     value,
     label,
     tone,
+    onClick,
 }: {
     icon: IconName;
     value: string;
     label: string;
     tone: string;
+    onClick?: () => void;
 }) {
-    return (
-        <Card className="stat-card">
+    const content = (
+        <>
             <span className={`stat-icon tone-${tone}`}>
                 <Icon name={icon} size={20} />
             </span>
             <strong>{value}</strong>
             <span>{label}</span>
-        </Card>
+        </>
     );
+    if (onClick) {
+        return (
+            <button type="button" className="card stat-card" onClick={onClick} style={{ textAlign: "left", width: "100%", cursor: "pointer" }}>
+                {content}
+            </button>
+        );
+    }
+    return <Card className="stat-card">{content}</Card>;
 }
 
 function SkeletonDashboard() {
@@ -500,6 +510,7 @@ function Dashboard() {
                                     value={empty ? "0" : "9"}
                                     label="Upcoming jobs"
                                     tone="orange"
+                                    onClick={() => navigate("calendar")}
                                 />
                             </div>
                         </section>
@@ -635,6 +646,7 @@ function Dashboard() {
                         ["Jobs", "jobs", "jobs"],
                         ["Quotes", "quote", "quotes"],
                         ["Customers", "customers", "customers"],
+                        ["Calendar", "calendar", "calendar"],
                         ["Settings", "more", "settings"],
                     ] as [string, IconName, MobilePage][]
                 ).map(([label, icon, target]) => (
