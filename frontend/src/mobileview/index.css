@@ -10,14 +10,39 @@
 }
 @keyframes dialog-in {
     from {
-        transform: translateY(20px);
+        transform: scale(0.97) translateY(8px);
         opacity: 0;
     }
 }
 @keyframes toast-in {
     from {
-        transform: translate(-50%, 8px);
+        transform: translate(-50%, 10px) scale(0.97);
         opacity: 0;
+    }
+}
+@keyframes auth-error-shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+
+    18% {
+        transform: translateX(-10px);
+    }
+
+    36% {
+        transform: translateX(10px);
+    }
+
+    54% {
+        transform: translateX(-6px);
+    }
+
+    72% {
+        transform: translateX(6px);
+    }
+
+    88% {
+        transform: translateX(-3px);
     }
 }
 
@@ -308,11 +333,16 @@
     border-radius: var(--radius-medium);
     font-family: var(--font-body);
     font-size: var(--text-body);
-    line-height: var(--lh-body);
+    line-height: var(--lh-control);
     font-weight: 600;
     transition:
-        background var(--duration-instant) var(--ease-standard),
-        border-color var(--duration-instant) var(--ease-standard);
+        background-color var(--duration-fast) var(--ease-hover),
+        border-color var(--duration-fast) var(--ease-hover),
+        transform var(--duration-fast) var(--ease-out);
+}
+
+.button:active:not(:disabled) {
+    transform: scale(0.97);
 }
 
 .button:focus-visible {
@@ -629,6 +659,7 @@
     border-radius: 12px;
     color: var(--error);
     background: var(--error-soft);
+    animation: auth-error-shake var(--duration-shake) var(--ease-out);
 }
 
 .error-banner>span {
@@ -827,7 +858,8 @@
     color: var(--text-primary);
     background: var(--surface-raised);
     box-shadow: var(--shadow-overlay);
-    animation: dialog-in var(--duration-base) var(--ease-decelerate);
+    will-change: transform, opacity;
+    animation: dialog-in var(--duration-base) var(--ease-out);
 }
 
 .dialog-icon {
@@ -938,12 +970,19 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    *,
+    *:not(.button-spinner):not(.spinner),
     *::before,
     *::after {
         scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .dialog,
+    .toast,
+    .error-banner {
+        animation-name: fade-in !important;
+        animation-duration: 120ms !important;
+        transform: none !important;
     }
 }
 }

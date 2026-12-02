@@ -311,13 +311,13 @@
 
 .job-status {
     min-height: 24px;
-    padding: 0 var(--space-2);
+    padding: var(--space-1) var(--space-2);
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
     border-radius: var(--radius-small);
     font-size: var(--text-caption);
-    line-height: var(--lh-caption);
+    line-height: var(--lh-control);
     font-weight: 600;
     width: fit-content;
     white-space: nowrap;
@@ -524,7 +524,8 @@
     border-radius: var(--radius-large) var(--radius-large) 0 0;
     background: var(--surface-raised);
     box-shadow: var(--shadow-overlay);
-    animation: job-sheet-in var(--duration-base) var(--ease-decelerate);
+    will-change: transform;
+    animation: job-sheet-in var(--duration-base) var(--ease-out);
 }
 
 .sheet-handle {
@@ -654,7 +655,7 @@
 .cancel-reason textarea {
     width: 100%;
     min-height: var(--control-default);
-    padding: 0 var(--space-3);
+    padding: var(--space-2) var(--space-4);
     border: 1.5px solid var(--border-control);
     border-radius: var(--radius-medium);
     outline: 0;
@@ -662,7 +663,7 @@
     background: var(--surface-raised);
     font-family: var(--font-body);
     font-size: var(--text-body);
-    line-height: var(--lh-body);
+    line-height: var(--lh-control);
 }
 
 .job-field textarea,
@@ -822,7 +823,7 @@
 .job-button {
     width: 100%;
     min-height: var(--control-default);
-    padding: 0 var(--space-5);
+    padding: var(--space-2) var(--space-5);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -831,8 +832,13 @@
     border-radius: var(--radius-medium);
     font-family: var(--font-body);
     font-size: var(--text-body);
-    line-height: var(--lh-body);
+    line-height: var(--lh-control);
     font-weight: 600;
+    transition: background-color var(--duration-fast) var(--ease-hover), border-color var(--duration-fast) var(--ease-hover), transform var(--duration-fast) var(--ease-out);
+}
+
+.job-button:active:not(:disabled) {
+    transform: scale(0.97);
 }
 
 .job-button-primary {
@@ -1436,11 +1442,16 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    .jobs-app *,
+    .jobs-app *:not(.job-spinner),
     .jobs-app *::before,
     .jobs-app *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .job-sheet,
+    .job-toast {
+        animation-duration: 120ms !important;
+        transform: none !important;
     }
 }
 }

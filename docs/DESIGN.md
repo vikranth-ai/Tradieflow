@@ -243,6 +243,10 @@ Base unit is 4px. Only these values are used.
 | space-10 | 40 | Large separations on desktop |
 | space-12 | 48 | Empty state vertical padding |
 | space-16 | 64 | Auth screen top offset |
+| heading-gap-before | 32 | Space above in-flow section headings (mapped to `space-8`, >= 2× `heading-gap-after`) |
+| heading-gap-after | 8 | Space below in-flow section headings (mapped to `space-2`; next block top margin `0`) |
+| stack-gap-sm | 12 | Gap below large metric values to secondary label (`space-3`, matches caption height) |
+| lh-control | 1.4 | Line-height ratio for labels inside buttons, inputs, chips, and menu rows |
 
 ### 5.2 Layout grid
 
@@ -272,10 +276,10 @@ No pill buttons. No fully rounded filter chips.
 
 ### 5.4 Elevation and borders
 
-- Default surfaces are flat. Separation comes from 1px borders (line) and the canvas colour difference, not shadow.
-- Only overlays are elevated: menus, popovers, toasts, sheets, drawers, modals. They share one shadow style (soft, offset downward, about 16% ink) so overlays read as one family.
+- Default surfaces are flat on mobile. Separation comes from 1px borders (line) and the canvas colour difference.
+- Overlays (menus, popovers, toasts, sheets, drawers, modals) and desktop WebView cards use a **3-layer dark ink (`ink-900`) shadow stack**: a 1px edge ring (`0 0 0 1px`), a tight contact shadow, and a soft lift (max blur 28px, max opacity 0.16) so surfaces stay crisp against light paper.
 - Sheets, drawers and modals sit on a scrim (ink at 40%).
-- Cards use a 1px line border and no shadow. A card never contains another bordered card.
+- A card never contains another bordered card.
 
 ---
 
@@ -713,7 +717,7 @@ Error writing rules: say what happened, say what to do, no apology, no codes sho
 | base | 220ms | Sheet and drawer open and close, accordion, banner enter |
 | slow | 320ms | Reserved: payment confirmation moment, view transitions on desktop |
 
-Easing: decelerate for entering elements, accelerate for exiting, standard for movement within the screen. Exits are about 30% faster than enters. Animate only opacity and transform; never animate layout properties such as width or height of lists.
+Easing: `cubic-bezier(0.32, 0.72, 0, 1)` (`ease-out`) for entering and exiting elements, `cubic-bezier(0.77, 0, 0.175, 1)` (`ease-in-out`) for on-screen moves/resizes, and `ease` (150ms) for hover/colour changes (`@media (hover: hover) and (pointer: fine)` only). Exits run ~25% faster than enters (`170ms`). Buttons scale to `0.97` on `:active`, popovers/modals start at `scale(0.95–0.97)` (never `0`), submit errors use a `360ms` horizontal shake, and table/list row sweeps use instant state swaps. Animate only opacity and transform (`will-change: transform` only on active moving overlays); loading spinners keep moving under `prefers-reduced-motion: reduce`.
 
 ### 12.2 Rules
 
@@ -1159,6 +1163,12 @@ Target: WCAG 2.2 level AA, with outdoor-use contrast goals beyond AA.
 - **Review gate.** Before any screen ships: check the principles (section 1), the anti-patterns (section 2), the empty, loading and error states (section 11), the accessibility checklist (section 17.2), and responsive behaviour at the listed widths (section 13.2).
 - **Change process.** Changes to tokens or shared components update this document in the same change that updates the product.
 - **Performance budget.** Respect PRD NFR-1.1 (FCP under 1.5s on 4G). Fonts, icons and charts are lazy-loaded when not used above the fold. No decorative imagery.
+- **Layout & component micro-rules (`charles-design-tips`):**
+  - Align mixed bare text sizes on a shared row using `baseline` (`align-items: baseline`).
+  - Give interactive controls (`buttons`, `inputs`, `chips`, `menu items`) side padding at least 2× vertical padding (`padding-inline >= 2 * padding-block`) and control label line-height `1.4` (`lh-control`), keeping label height roughly 40–60% of control height.
+  - Keep destructive actions (`Delete`, `Remove`, `Archive`) separated to the opposite end from `Save` (`margin-inline-end: auto`) inside action footers unless the dialog itself confirms that destructive action.
+  - Right-align quantity/currency columns and their column headers in desktop data tables with `tabular-nums`.
+  - Keep paragraphs longer than two lines left-aligned (`text-align: left`) and never bold whole paragraphs.
 
 ---
 

@@ -509,6 +509,7 @@
     justify-items: end;
     padding: calc(var(--space-16) + var(--space-12)) var(--space-8);
     background: transparent;
+    animation: fade-in var(--duration-base) var(--ease-out);
 }
 
 .calendar-reschedule-sheet {
@@ -517,6 +518,8 @@
     border-radius: var(--radius-large);
     background: var(--surface-raised);
     box-shadow: var(--shadow-overlay);
+    will-change: transform, opacity;
+    animation: modal-enter var(--duration-base) var(--ease-out);
 }
 
 .calendar-sheet-head {

@@ -6,13 +6,13 @@
 @keyframes modal-in {
     from {
         opacity: 0;
-        transform: translateY(10px) scale(0.98);
+        transform: translateY(6px) scale(0.97);
     }
 }
 @keyframes toast-in {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(10px) scale(0.97);
     }
 }
 
@@ -1579,12 +1579,11 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    .settings-app *,
+    .settings-app *:not(.button-spinner),
     .settings-app *::before,
     .settings-app *::after {
         scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }
 }

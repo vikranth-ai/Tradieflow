@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import WebDashboard from './webview/WebDashboard';
 import MobileApp from './mobileview';
 
@@ -36,7 +37,7 @@ export default function App() {
   const activeView = forceView === 'auto' ? (isMobile ? 'mobile' : 'web') : forceView;
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       {/* Dev/Testing Viewport Switcher - visible only on desktop */}
       {!isMobile && (
         <div
@@ -114,6 +115,6 @@ export default function App() {
 
       {/* Render the appropriate view */}
       {activeView === 'mobile' ? <MobileApp /> : <WebDashboard />}
-    </>
+    </MotionConfig>
   );
 }

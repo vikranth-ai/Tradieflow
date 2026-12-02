@@ -23,7 +23,7 @@
 
 @keyframes customer-dialog-in {
     from {
-        transform: translateY(8px) scale(0.98);
+        transform: translateY(6px) scale(0.97);
         opacity: 0;
     }
 }
@@ -1434,11 +1434,10 @@
 
     @media (prefers-reduced-motion: reduce) {
 
-        .customers-app *,
+        .customers-app *:not(.customer-spinner),
         .customers-app *::before,
         .customers-app *::after {
-            animation-duration: 0.01ms !important;
-            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
         }
     }
 }

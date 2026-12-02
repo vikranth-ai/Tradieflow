@@ -31,9 +31,8 @@ export default function StatCardComponent({ stat, index }: StatCardProps) {
     <motion.div
       custom={index}
       variants={cardVariants}
-      initial="hidden"
+      initial={false}
       animate="visible"
-      whileHover={{ y: -4, transition: { type: 'spring', stiffness: 400, damping: 20 } }}
       style={{
         background: '#1e2130', borderRadius: 16, padding: '20px 22px',
         border: '1px solid #2d3148', cursor: 'default', flex: 1, minWidth: 180,

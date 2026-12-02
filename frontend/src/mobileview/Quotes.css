@@ -2033,11 +2033,10 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    .quotes-app *,
+    .quotes-app *:not(.quote-spinner),
     .quotes-app *::before,
     .quotes-app *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }
 }
