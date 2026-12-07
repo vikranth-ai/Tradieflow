@@ -310,8 +310,8 @@ function BottomNav() {
                     ["Dashboard", "dashboard", "dashboard"],
                     ["Jobs", "jobs", "jobs"],
                     ["Quotes", "quote", "quotes"],
+                    ["Invoices", "invoice", "invoices"],
                     ["Customers", "customers", "customers"],
-                    ["Calendar", "calendar", "calendar"],
                     ["Settings", "more", "settings"],
                 ] as [string, IconName, MobilePage][]
             ).map(([label, icon, target]) => (
@@ -945,7 +945,7 @@ function JobDetails({
                                 <small>{job.status === "Scheduled" ? job.startDate : "Not scheduled"}</small>
                                 <b>Schedule job</b>
                             </button>
-                            <button>
+                            <button onClick={() => navigate("invoices")}>
                                 <span>
                                     <Icon name="invoice" />
                                 </span>

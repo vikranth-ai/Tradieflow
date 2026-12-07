@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } f
 import Customers from "./Customers";
 import Jobs from "./Jobs";
 import Quotes from "./Quotes";
+import Invoices from "./Invoices";
 import Calendar from "./Calendar";
 import { NavigationContext, useNavigate, type MobilePage, type NavigateFn } from "./navigation";
 import "./index.css";
@@ -801,6 +802,7 @@ function App() {
     const pageNode = (() => {
         switch (page) {
             case "quotes": return <Quotes />;
+            case "invoices": return <Invoices />;
             case "calendar": return <Calendar />;
             case "jobs": return <Jobs />;
             case "customers": return <Customers />;

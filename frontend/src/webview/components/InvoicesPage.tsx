@@ -22,6 +22,7 @@ export type PaymentMethod = "Bank transfer" | "Cash" | "Card" | "Other";
 
 export type InvoicePayment = {
   id: number;
+  receiptNumber: string;
   date: string; // DD/MM/YYYY
   amount: number;
   method: PaymentMethod;
@@ -125,7 +126,7 @@ const INITIAL_INVOICES: InvoiceRecord[] = [
       { id: 3, description: "Testing, tagging & NSW compliance cert", qty: 4, price: 100, type: "Labour" },
     ],
     payments: [
-      { id: 1, date: "26/11/2026", amount: 1980, method: "Bank transfer", note: "Deposit 75% (Ref INV-1042)" },
+      { id: 1, receiptNumber: "REC-1042-01", date: "26/11/2026", amount: 1980, method: "Bank transfer", note: "Deposit 75% (Ref INV-1042)" },
     ],
     activity: [
       { id: 1, type: "overdue", text: "Invoice marked overdue ($660.00 owing)", time: "25/11/2026" },
@@ -179,7 +180,7 @@ const INITIAL_INVOICES: InvoiceRecord[] = [
       { id: 1, description: "Hot water tariff circuit & element upgrade", qty: 5, price: 140, type: "Labour" },
       { id: 2, description: "3.6kW element & 20A RCBO", qty: 1, price: 600, type: "Material" },
     ],
-    payments: [{ id: 1, date: "30/11/2026", amount: 715, method: "Card", note: "On-site Square terminal" }],
+    payments: [{ id: 1, receiptNumber: "REC-1040-01", date: "30/11/2026", amount: 715, method: "Card", note: "On-site Square terminal" }],
     activity: [
       { id: 1, type: "paid", text: "Partial payment $715.00 (Card)", time: "30/11/2026" },
       { id: 2, type: "sent", text: "Sent to r.bennett@email.com", time: "29/11/2026" },
@@ -226,7 +227,7 @@ const INITIAL_INVOICES: InvoiceRecord[] = [
       { id: 1, description: "Trenching & 16mm armoured sub-main", qty: 1, price: 1850, type: "Labour" },
       { id: 2, description: "6-way IP65 sub-board & breakers", qty: 1, price: 1050, type: "Material" },
     ],
-    payments: [{ id: 1, date: "04/12/2026", amount: 3190, method: "Bank transfer", note: "EFT settled in full" }],
+    payments: [{ id: 1, receiptNumber: "REC-1038-01", date: "04/12/2026", amount: 3190, method: "Bank transfer", note: "EFT settled in full" }],
     activity: [
       { id: 1, type: "paid", text: "Payment $3,190.00 recorded (Bank transfer)", time: "04/12/2026" },
       { id: 2, type: "sent", text: "Sent to m.thompson@email.com", time: "22/11/2026" },
@@ -290,7 +291,7 @@ const INITIAL_INVOICES: InvoiceRecord[] = [
     status: "Paid",
     notes: "Paid on receipt.",
     lines: [{ id: 1, description: "Garden sensor floodlights install", qty: 3, price: 210, type: "Labour" }],
-    payments: [{ id: 1, date: "18/11/2026", amount: 693, method: "Cash", note: "Cash on completion" }],
+    payments: [{ id: 1, receiptNumber: "REC-1034-01", date: "18/11/2026", amount: 693, method: "Cash", note: "Cash on completion" }],
     activity: [{ id: 1, type: "paid", text: "Payment $693.00 recorded (Cash)", time: "18/11/2026" }],
   },
   {
@@ -308,7 +309,7 @@ const INITIAL_INVOICES: InvoiceRecord[] = [
     status: "Paid",
     notes: "Paid via EFT.",
     lines: [{ id: 1, description: "2x quad GPOs & Cat6 data drops", qty: 4, price: 185, type: "Labour" }],
-    payments: [{ id: 1, date: "19/11/2026", amount: 814, method: "Bank transfer", note: "EFT settled" }],
+    payments: [{ id: 1, receiptNumber: "REC-1033-01", date: "19/11/2026", amount: 814, method: "Bank transfer", note: "EFT settled" }],
     activity: [{ id: 1, type: "paid", text: "Payment $814.00 recorded (Bank transfer)", time: "19/11/2026" }],
   },
   {
@@ -344,7 +345,7 @@ const INITIAL_INVOICES: InvoiceRecord[] = [
     status: "Partially Paid",
     notes: "Deposit paid before commissioning.",
     lines: [{ id: 1, description: "32A single-phase EV charger circuit", qty: 1, price: 1600, type: "Labour" }],
-    payments: [{ id: 1, date: "03/12/2026", amount: 880, method: "Bank transfer", note: "50% deposit" }],
+    payments: [{ id: 1, receiptNumber: "REC-1031-01", date: "03/12/2026", amount: 880, method: "Bank transfer", note: "50% deposit" }],
     activity: [{ id: 1, type: "paid", text: "Partial payment $880.00 (Bank transfer)", time: "03/12/2026" }],
   },
   {
@@ -519,8 +520,15 @@ export default function InvoicesPage({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingInvoice, setEditingInvoice] = useState<InvoiceRecord | null>(null);
   const [paymentTarget, setPaymentTarget] = useState<InvoiceRecord | null>(null);
-  const [reminderTarget, setReminderTarget] = useState<InvoiceRecord | null>(null);
-  const [toast, setToast] = useState("");
+  const [shareTarget, setShareTarget] = useState<{
+    invoice: InvoiceRecord;
+    mode: "share" | "reminder";
+  } | null>(null);
+  const [receiptTarget, setReceiptTarget] = useState<{
+    invoiceId: number;
+    paymentId: number;
+  } | null>(null);
+  const [toast, setToast] = useState<{ message: string; receiptAction?: { invoiceId: number; paymentId: number } } | null>(null);
 
   useEffect(() => {
     if (startCreateOpen) {
@@ -533,18 +541,22 @@ export default function InvoicesPage({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (paymentTarget) setPaymentTarget(null);
-        else if (reminderTarget) setReminderTarget(null);
+        if (receiptTarget) setReceiptTarget(null);
+        else if (paymentTarget) setPaymentTarget(null);
+        else if (shareTarget) setShareTarget(null);
         else if (drawerOpen) setDrawerOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [paymentTarget, reminderTarget, drawerOpen]);
+  }, [receiptTarget, paymentTarget, shareTarget, drawerOpen]);
 
-  const showToast = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast(""), 3500);
+  const showToast = (
+    message: string,
+    receiptAction?: { invoiceId: number; paymentId: number }
+  ) => {
+    setToast({ message, receiptAction });
+    window.setTimeout(() => setToast(null), receiptAction ? 6000 : 3500);
   };
 
   const selectedInvoice = useMemo(
@@ -602,33 +614,31 @@ export default function InvoicesPage({
     }
   };
 
-  const handleSaveInvoice = (draft: InvoiceRecord, sendNow: boolean) => {
-    const nextStatus: InvoiceStatus = sendNow
-      ? draft.status === "Draft"
-        ? "Sent"
-        : draft.status
-      : draft.status;
-    const saved: InvoiceRecord = {
-      ...draft,
-      status: nextStatus,
-      activity: sendNow
-        ? [{ id: Date.now(), type: "sent", text: `Sent to ${draft.email}`, time: "07/12/2026" }, ...draft.activity]
-        : draft.activity,
-    };
+  const handleSaveInvoice = (draft: InvoiceRecord, openShareAfter: boolean) => {
     setInvoices((prev) => {
-      const exists = prev.some((i) => i.id === saved.id);
-      return exists ? prev.map((i) => (i.id === saved.id ? saved : i)) : [saved, ...prev];
+      const exists = prev.some((i) => i.id === draft.id);
+      return exists ? prev.map((i) => (i.id === draft.id ? draft : i)) : [draft, ...prev];
     });
     setDrawerOpen(false);
     setEditingInvoice(null);
-    showToast(sendNow ? `Invoice ${saved.number} sent` : `Invoice ${saved.number} saved`);
+    if (openShareAfter) {
+      setShareTarget({ invoice: draft, mode: "share" });
+    } else {
+      showToast(`Invoice ${draft.number} saved`);
+    }
   };
 
-  const handleRecordPayment = (inv: InvoiceRecord, payment: Omit<InvoicePayment, "id">) => {
+  const handleRecordPayment = (
+    inv: InvoiceRecord,
+    payment: Omit<InvoicePayment, "id" | "receiptNumber">
+  ) => {
+    const paymentId = Date.now();
+    const receiptNumber = `REC-${inv.number.replace("INV-", "")}-0${inv.payments.length + 1}`;
+    const createdPayment: InvoicePayment = { id: paymentId, receiptNumber, ...payment };
     setInvoices((prev) =>
       prev.map((item) => {
         if (item.id !== inv.id) return item;
-        const nextPayments = [{ id: Date.now(), ...payment }, ...item.payments];
+        const nextPayments = [createdPayment, ...item.payments];
         const nextTotals = calcInvoiceTotals({ lines: item.lines, payments: nextPayments });
         const nextStatus: InvoiceStatus =
           nextTotals.balance <= 0 ? "Paid" : "Partially Paid";
@@ -639,12 +649,12 @@ export default function InvoicesPage({
           payments: nextPayments,
           activity: [
             {
-              id: Date.now() + 1,
+              id: paymentId + 1,
               type: "paid",
               text:
                 nextTotals.balance <= 0
-                  ? `Payment ${moneyFmt(payment.amount)} recorded (${payment.method}) · Invoice paid`
-                  : `Partial payment ${moneyFmt(payment.amount)} recorded (${payment.method})`,
+                  ? `Payment ${moneyFmt(payment.amount)} recorded (${payment.method}) · Receipt ${receiptNumber}`
+                  : `Partial payment ${moneyFmt(payment.amount)} recorded (${payment.method}) · Receipt ${receiptNumber}`,
               time: payment.date,
             },
             ...item.activity,
@@ -655,10 +665,50 @@ export default function InvoicesPage({
     const prevTotals = calcInvoiceTotals(inv);
     const remaining = Math.max(0, prevTotals.balance - payment.amount);
     setPaymentTarget(null);
-    showToast(remaining <= 0 ? "Payment recorded. Invoice paid." : "Payment recorded");
+    showToast(
+      remaining <= 0 ? "Payment recorded. Invoice paid." : "Payment recorded",
+      { invoiceId: inv.id, paymentId }
+    );
   };
 
-  const handleSendReminder = (inv: InvoiceRecord, channel: "email" | "sms", recipient: string) => {
+  const handleSendShareOrReminder = (
+    inv: InvoiceRecord,
+    mode: "share" | "reminder",
+    channel: "email" | "sms",
+    recipient: string
+  ) => {
+    setInvoices((prev) =>
+      prev.map((item) =>
+        item.id !== inv.id
+          ? item
+          : {
+              ...item,
+              status: mode === "share" && item.status === "Draft" ? "Sent" : item.status,
+              activity: [
+                {
+                  id: Date.now(),
+                  type: "sent",
+                  text:
+                    mode === "share"
+                      ? `Invoice shared via ${channel.toUpperCase()} to ${recipient}`
+                      : `Payment reminder sent via ${channel.toUpperCase()} to ${recipient}`,
+                  time: "07/12/2026",
+                },
+                ...item.activity,
+              ],
+            }
+      )
+    );
+    setShareTarget(null);
+    showToast(mode === "share" ? `Invoice ${inv.number} shared` : `Reminder sent to ${inv.customer}`);
+  };
+
+  const handleShareReceipt = (
+    inv: InvoiceRecord,
+    payment: InvoicePayment,
+    channel: "email" | "sms",
+    recipient: string
+  ) => {
     setInvoices((prev) =>
       prev.map((item) =>
         item.id !== inv.id
@@ -669,7 +719,7 @@ export default function InvoicesPage({
                 {
                   id: Date.now(),
                   type: "sent",
-                  text: `Payment reminder sent via ${channel.toUpperCase()} to ${recipient}`,
+                  text: `Receipt ${payment.receiptNumber} shared via ${channel.toUpperCase()} to ${recipient}`,
                   time: "07/12/2026",
                 },
                 ...item.activity,
@@ -677,9 +727,16 @@ export default function InvoicesPage({
             }
       )
     );
-    setReminderTarget(null);
-    showToast(`Reminder sent to ${inv.customer}`);
+    setReceiptTarget(null);
+    showToast(`Receipt ${payment.receiptNumber} shared via ${channel.toUpperCase()}`);
   };
+
+  const activeReceipt = useMemo(() => {
+    if (!receiptTarget) return null;
+    const inv = invoices.find((i) => i.id === receiptTarget.invoiceId);
+    const pay = inv?.payments.find((p) => p.id === receiptTarget.paymentId);
+    return inv && pay ? { invoice: inv, payment: pay } : null;
+  }, [receiptTarget, invoices]);
 
   // === SCREEN 3 & 5: INVOICE DETAILS PAGE ===
   if (selectedInvoice) {
@@ -719,10 +776,18 @@ export default function InvoicesPage({
             </button>
             <button
               className="settings-button secondary"
-              onClick={() => setReminderTarget(selectedInvoice)}
+              onClick={() => setShareTarget({ invoice: selectedInvoice, mode: "share" })}
             >
-              {renderIcon("mail", 15)} Send reminder
+              <Send size={14} aria-hidden="true" /> Share invoice
             </button>
+            {isOverdue && (
+              <button
+                className="settings-button secondary"
+                onClick={() => setShareTarget({ invoice: selectedInvoice, mode: "reminder" })}
+              >
+                {renderIcon("mail", 15)} Send reminder
+              </button>
+            )}
             {canPay && (
               <button
                 className="settings-button primary"
@@ -741,7 +806,9 @@ export default function InvoicesPage({
               Invoice {selectedInvoice.number} is {selectedInvoice.overdueDays ?? 1} days overdue.
               Balance of {moneyFmt(totals.balance)} was due on {selectedInvoice.dueDate}.
             </p>
-            <button onClick={() => setReminderTarget(selectedInvoice)}>Send reminder</button>
+            <button onClick={() => setShareTarget({ invoice: selectedInvoice, mode: "reminder" })}>
+              Send reminder
+            </button>
           </div>
         )}
 
@@ -832,13 +899,25 @@ export default function InvoicesPage({
                   <div className="inv-payment-list-row" key={p.id}>
                     <div className="inv-payment-icon">{renderIcon("dollar", 18)}</div>
                     <div className="inv-payment-copy">
-                      <strong>{p.method}</strong>
+                      <strong>
+                        {p.method} · {p.receiptNumber}
+                      </strong>
                       <span>
                         {p.date}
                         {p.note ? ` · ${p.note}` : ""}
                       </span>
                     </div>
-                    <strong className="inv-payment-amount">{moneyFmt(p.amount)}</strong>
+                    <div className="inv-payment-trailing">
+                      <strong className="inv-payment-amount">{moneyFmt(p.amount)}</strong>
+                      <button
+                        className="inv-receipt-btn"
+                        onClick={() =>
+                          setReceiptTarget({ invoiceId: selectedInvoice.id, paymentId: p.id })
+                        }
+                      >
+                        {renderIcon("file", 12)} View receipt
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
@@ -896,11 +975,26 @@ export default function InvoicesPage({
           />
         )}
 
-        {reminderTarget && (
-          <SendReminderModal
-            invoice={reminderTarget}
-            onClose={() => setReminderTarget(null)}
-            onSend={(channel, recipient) => handleSendReminder(reminderTarget, channel, recipient)}
+        {shareTarget && (
+          <InvoiceShareModal
+            invoice={shareTarget.invoice}
+            mode={shareTarget.mode}
+            onClose={() => setShareTarget(null)}
+            onSend={(channel, recipient) =>
+              handleSendShareOrReminder(shareTarget.invoice, shareTarget.mode, channel, recipient)
+            }
+            renderIcon={renderIcon}
+          />
+        )}
+
+        {activeReceipt && (
+          <PaymentReceiptModal
+            invoice={activeReceipt.invoice}
+            payment={activeReceipt.payment}
+            onClose={() => setReceiptTarget(null)}
+            onShare={(channel, recipient) =>
+              handleShareReceipt(activeReceipt.invoice, activeReceipt.payment, channel, recipient)
+            }
             renderIcon={renderIcon}
           />
         )}
@@ -908,7 +1002,19 @@ export default function InvoicesPage({
         {toast && (
           <div className="customer-toast" role="status">
             <span>{renderIcon("check", 16)}</span>
-            <strong>{toast}</strong>
+            <strong>{toast.message}</strong>
+            {toast.receiptAction && (
+              <button
+                className="inv-tertiary-btn"
+                style={{ color: "var(--paper-0)", marginLeft: 8 }}
+                onClick={() => {
+                  setReceiptTarget(toast.receiptAction!);
+                  setToast(null);
+                }}
+              >
+                View receipt
+              </button>
+            )}
           </div>
         )}
       </main>
@@ -1137,10 +1243,19 @@ export default function InvoicesPage({
                             </button>
                             <button
                               className="inv-row-action-btn"
-                              title="Send reminder"
-                              aria-label={`Send reminder for ${inv.number}`}
+                              title={inv.status === "Draft" ? "Share invoice" : "Send reminder"}
+                              aria-label={
+                                inv.status === "Draft"
+                                  ? `Share ${inv.number}`
+                                  : `Send reminder for ${inv.number}`
+                              }
                               disabled={inv.status === "Paid" || inv.status === "Cancelled"}
-                              onClick={() => setReminderTarget(inv)}
+                              onClick={() =>
+                                setShareTarget({
+                                  invoice: inv,
+                                  mode: inv.status === "Overdue" ? "reminder" : "share",
+                                })
+                              }
                             >
                               <Send size={14} aria-hidden="true" />
                             </button>
@@ -1215,11 +1330,26 @@ export default function InvoicesPage({
         />
       )}
 
-      {reminderTarget && (
-        <SendReminderModal
-          invoice={reminderTarget}
-          onClose={() => setReminderTarget(null)}
-          onSend={(channel, recipient) => handleSendReminder(reminderTarget, channel, recipient)}
+      {shareTarget && (
+        <InvoiceShareModal
+          invoice={shareTarget.invoice}
+          mode={shareTarget.mode}
+          onClose={() => setShareTarget(null)}
+          onSend={(channel, recipient) =>
+            handleSendShareOrReminder(shareTarget.invoice, shareTarget.mode, channel, recipient)
+          }
+          renderIcon={renderIcon}
+        />
+      )}
+
+      {activeReceipt && (
+        <PaymentReceiptModal
+          invoice={activeReceipt.invoice}
+          payment={activeReceipt.payment}
+          onClose={() => setReceiptTarget(null)}
+          onShare={(channel, recipient) =>
+            handleShareReceipt(activeReceipt.invoice, activeReceipt.payment, channel, recipient)
+          }
           renderIcon={renderIcon}
         />
       )}
@@ -1227,7 +1357,19 @@ export default function InvoicesPage({
       {toast && (
         <div className="customer-toast" role="status">
           <span>{renderIcon("check", 16)}</span>
-          <strong>{toast}</strong>
+          <strong>{toast.message}</strong>
+          {toast.receiptAction && (
+            <button
+              className="inv-tertiary-btn"
+              style={{ color: "var(--paper-0)", marginLeft: 8 }}
+              onClick={() => {
+                setReceiptTarget(toast.receiptAction!);
+                setToast(null);
+              }}
+            >
+              View receipt
+            </button>
+          )}
         </div>
       )}
     </main>
@@ -1447,7 +1589,7 @@ function InvoiceDrawer({
               className="settings-button primary"
               onClick={() => onSave(buildRecord(), true)}
             >
-              Send invoice
+              Save &amp; share
             </button>
           </div>
         </footer>
@@ -1465,7 +1607,7 @@ function RecordPaymentModal({
 }: {
   invoice: InvoiceRecord;
   onClose: () => void;
-  onSave: (payment: Omit<InvoicePayment, "id">) => void;
+  onSave: (payment: Omit<InvoicePayment, "id" | "receiptNumber">) => void;
   renderIcon: (name: any, size?: number) => ReactNode;
 }) {
   const totals = calcInvoiceTotals(invoice);
@@ -1585,37 +1727,41 @@ function RecordPaymentModal({
   );
 }
 
-// === SCREEN 6: SEND REMINDER MODAL ===
-function SendReminderModal({
+// === SCREEN 6: SHARE INVOICE / SEND REMINDER MODAL (EMAIL & SMS) ===
+function InvoiceShareModal({
   invoice,
+  mode,
   onClose,
   onSend,
   renderIcon,
 }: {
   invoice: InvoiceRecord;
+  mode: "share" | "reminder";
   onClose: () => void;
   onSend: (channel: "email" | "sms", recipient: string) => void;
   renderIcon: (name: any, size?: number) => ReactNode;
 }) {
   const totals = calcInvoiceTotals(invoice);
+  const firstName = invoice.customer.split(" ")[0];
+  const buildMsg = (ch: "email" | "sms") => {
+    if (mode === "share") {
+      return ch === "sms"
+        ? `Hi ${firstName}, here is your invoice ${invoice.number} for ${moneyFmt(totals.total)} (due ${invoice.dueDate}) for ${invoice.job}. Pay EFT BSB 123-456 Acc 12345678 Ref ${invoice.number}. John's Electrical`
+        : `Hi ${firstName},\n\nPlease find attached tax invoice ${invoice.number} for ${invoice.job} totaling ${moneyFmt(totals.total)} (GST included), due ${invoice.dueDate}.\n\nBank transfer: BSB 123-456 · Account 12345678 · Ref ${invoice.number}.\n\nCheers,\nJohn's Electrical`;
+    }
+    return ch === "sms"
+      ? `Hi ${firstName}, reminder for invoice ${invoice.number}: ${moneyFmt(totals.balance)} balance due ${invoice.dueDate}. EFT: BSB 123-456 Acc 12345678 Ref ${invoice.number}. John's Electrical`
+      : `Hi ${firstName},\n\nFriendly reminder that invoice ${invoice.number} (${moneyFmt(totals.total)}) has a balance owing of ${moneyFmt(totals.balance)} due ${invoice.dueDate}.\n\nBank transfer: BSB 123-456 · Account 12345678 · Ref ${invoice.number}.\n\nCheers,\nJohn's Electrical`;
+  };
+
   const [channel, setChannel] = useState<"email" | "sms">("email");
   const [recipient, setRecipient] = useState(invoice.email);
-  const [message, setMessage] = useState(
-    `Hi ${invoice.customer.split(" ")[0]},\n\nFriendly reminder that invoice ${invoice.number} (${moneyFmt(totals.total)}) has a balance owing of ${moneyFmt(totals.balance)} due ${invoice.dueDate}.\n\nBank transfer: BSB 123-456 · Account 12345678 · Ref ${invoice.number}.\n\nCheers,\nJohn's Electrical`
-  );
+  const [message, setMessage] = useState(buildMsg("email"));
 
   const switchChannel = (next: "email" | "sms") => {
     setChannel(next);
     setRecipient(next === "email" ? invoice.email : invoice.phone);
-    if (next === "sms") {
-      setMessage(
-        `Hi ${invoice.customer.split(" ")[0]}, reminder for invoice ${invoice.number}: ${moneyFmt(totals.balance)} balance due ${invoice.dueDate}. EFT: BSB 123-456 Acc 12345678 Ref ${invoice.number}. John's Electrical`
-      );
-    } else {
-      setMessage(
-        `Hi ${invoice.customer.split(" ")[0]},\n\nFriendly reminder that invoice ${invoice.number} (${moneyFmt(totals.total)}) has a balance owing of ${moneyFmt(totals.balance)} due ${invoice.dueDate}.\n\nBank transfer: BSB 123-456 · Account 12345678 · Ref ${invoice.number}.\n\nCheers,\nJohn's Electrical`
-      );
-    }
+    setMessage(buildMsg(next));
   };
 
   return (
@@ -1624,7 +1770,7 @@ function SendReminderModal({
         className="send-quote-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Send reminder"
+        aria-label={mode === "share" ? "Share invoice" : "Send reminder"}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <header>
@@ -1632,8 +1778,12 @@ function SendReminderModal({
             <span>
               {invoice.number} · {moneyFmt(totals.balance)} owing
             </span>
-            <h2>Send reminder</h2>
-            <p>Choose how you’d like to follow up {invoice.customer}.</p>
+            <h2>{mode === "share" ? "Share invoice" : "Send reminder"}</h2>
+            <p>
+              {mode === "share"
+                ? `Send tax invoice ${invoice.number} to ${invoice.customer}.`
+                : `Choose how you’d like to follow up ${invoice.customer}.`}
+            </p>
           </div>
           <button className="icon-button" aria-label="Close modal" onClick={onClose}>
             {renderIcon("x", 18)}
@@ -1686,7 +1836,175 @@ function SendReminderModal({
             className="settings-button primary"
             onClick={() => onSend(channel, recipient)}
           >
-            <Send size={15} aria-hidden="true" /> Send
+            <Send size={15} aria-hidden="true" />{" "}
+            {mode === "share"
+              ? `Send via ${channel === "email" ? "Email" : "SMS"}`
+              : "Send reminder"}
+          </button>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+// === SCREEN 7: PAYMENT RECEIPT VIEW & SHARE MODAL ===
+function PaymentReceiptModal({
+  invoice,
+  payment,
+  onClose,
+  onShare,
+  renderIcon,
+}: {
+  invoice: InvoiceRecord;
+  payment: InvoicePayment;
+  onClose: () => void;
+  onShare: (channel: "email" | "sms", recipient: string) => void;
+  renderIcon: (name: any, size?: number) => ReactNode;
+}) {
+  const totals = calcInvoiceTotals(invoice);
+  const firstName = invoice.customer.split(" ")[0];
+  const [channel, setChannel] = useState<"email" | "sms">("email");
+  const [recipient, setRecipient] = useState(invoice.email);
+  const [message, setMessage] = useState(
+    `Hi ${firstName},\n\nThank you for your payment of ${moneyFmt(payment.amount)} (${payment.method}) on ${payment.date} for invoice ${invoice.number}.\n\nReceipt no.: ${payment.receiptNumber}\nRemaining balance: ${moneyFmt(totals.balance)}\n\nCheers,\nJohn's Electrical`
+  );
+
+  const switchChannel = (next: "email" | "sms") => {
+    setChannel(next);
+    setRecipient(next === "email" ? invoice.email : invoice.phone);
+    setMessage(
+      next === "sms"
+        ? `Hi ${firstName}, receipt ${payment.receiptNumber}: received ${moneyFmt(payment.amount)} (${payment.method}) for ${invoice.number}. Balance: ${moneyFmt(totals.balance)}. John's Electrical`
+        : `Hi ${firstName},\n\nThank you for your payment of ${moneyFmt(payment.amount)} (${payment.method}) on ${payment.date} for invoice ${invoice.number}.\n\nReceipt no.: ${payment.receiptNumber}\nRemaining balance: ${moneyFmt(totals.balance)}\n\nCheers,\nJohn's Electrical`
+    );
+  };
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+      <div
+        className="inv-modal inv-receipt-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Payment receipt ${payment.receiptNumber}`}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <header style={{ padding: "20px 24px", borderBottom: "1px solid var(--border-list)", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <span style={{ fontSize: "var(--text-caption)", fontWeight: 700, color: "var(--text-secondary)" }}>
+              {payment.receiptNumber} · {invoice.number}
+            </span>
+            <h2 style={{ fontFamily: "var(--font-heading)", fontSize: "var(--text-title)", color: "var(--text-primary)", marginTop: 4 }}>
+              Payment receipt
+            </h2>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button className="settings-button secondary" onClick={() => window.print()}>
+              {renderIcon("file", 14)} Print PDF
+            </button>
+            <button className="icon-button" aria-label="Close modal" onClick={onClose}>
+              {renderIcon("x", 18)}
+            </button>
+          </div>
+        </header>
+
+        <div className="inv-receipt-scroll">
+          <div className="quote-paper inv-receipt-paper">
+            <div className="quote-paper-accent" />
+            <header>
+              <div>
+                <strong style={{ fontSize: "var(--text-heading)", color: "var(--text-primary)" }}>
+                  John's Electrical
+                </strong>
+                <div style={{ fontSize: "var(--text-caption)", color: "var(--text-secondary)", marginTop: 2 }}>
+                  Port Macquarie NSW 2444 · ABN 12 345 678 901 · Lic #EC-48219
+                </div>
+              </div>
+              <div>
+                <strong>PAYMENT RECEIPT</strong>
+                <span>{payment.receiptNumber}</span>
+              </div>
+            </header>
+
+            <div className="quote-paper-meta">
+              <div>
+                <small>Received from</small>
+                <strong>{invoice.customer}</strong>
+                <span>{invoice.address}</span>
+              </div>
+              <div>
+                <span>
+                  <small>Payment date</small>
+                  {payment.date}
+                </span>
+                <span>
+                  <small>Method</small>
+                  {payment.method}
+                </span>
+                <span>
+                  <small>Invoice ref</small>
+                  {invoice.number}
+                </span>
+              </div>
+            </div>
+
+            <div className="quote-paper-totals" style={{ width: "100%", marginTop: 18 }}>
+              <span>
+                Invoice total ({invoice.number}) <b>{moneyFmt(totals.total)}</b>
+              </span>
+              <span>
+                Payment received ({payment.method}) <b style={{ color: "var(--text-success)" }}>{moneyFmt(payment.amount)}</b>
+              </span>
+              {payment.note && (
+                <span>
+                  Reference note <b>{payment.note}</b>
+                </span>
+              )}
+              <strong>
+                Remaining balance owing{" "}
+                <b style={{ color: totals.balance <= 0 ? "var(--text-success)" : "var(--text-primary)" }}>
+                  {moneyFmt(totals.balance)}
+                </b>
+              </strong>
+            </div>
+          </div>
+
+          <div className="inv-receipt-share-card">
+            <div className="send-channel-tabs">
+              <button
+                className={channel === "email" ? "active" : ""}
+                onClick={() => switchChannel("email")}
+              >
+                {renderIcon("mail", 16)} Email receipt
+              </button>
+              <button
+                className={channel === "sms" ? "active" : ""}
+                onClick={() => switchChannel("sms")}
+              >
+                {renderIcon("customers", 16)} SMS receipt
+              </button>
+            </div>
+            <div className="send-quote-body">
+              <label className="settings-field">
+                <span>{channel === "email" ? "Recipient email" : "Mobile number"}</span>
+                <input value={recipient} onChange={(e) => setRecipient(e.target.value)} />
+              </label>
+              <label className="settings-field">
+                <span>Message</span>
+                <textarea rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <footer className="inv-modal-footer">
+          <button className="inv-tertiary-btn inv-cancel-link" onClick={onClose}>
+            Close
+          </button>
+          <button
+            className="settings-button primary"
+            onClick={() => onShare(channel, recipient)}
+          >
+            <Send size={15} aria-hidden="true" /> Share receipt ({channel === "email" ? "Email" : "SMS"})
           </button>
         </footer>
       </div>

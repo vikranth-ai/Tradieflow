@@ -26,7 +26,7 @@ type IconName =
     | "search"
     | "sms";
 
-type LineItem = {
+export type LineItem = {
     id: number;
     description: string;
     type: ItemType;
@@ -604,8 +604,8 @@ function QuoteBottomNav() {
                     ["Dashboard", "dashboard", "dashboard"],
                     ["Jobs", "jobs", "jobs"],
                     ["Quotes", "quote", "quotes"],
+                    ["Invoices", "invoice", "invoices"],
                     ["Customers", "customers", "customers"],
-                    ["Calendar", "calendar", "calendar"],
                     ["Settings", "more", "settings"],
                 ] as [string, IconName, MobilePage][]
             ).map(([label, icon, pageKey]) => (
@@ -780,7 +780,7 @@ function CustomerPicker({
     );
 }
 
-function LineItemRow({
+export function LineItemRow({
     item,
     onEdit,
     onDelete,

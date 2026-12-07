@@ -12,6 +12,7 @@ type IconName =
     | "dashboard"
     | "document"
     | "image"
+    | "invoice"
     | "jobs"
     | "menu"
     | "more"
@@ -100,6 +101,12 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
                 <rect x="3" y="3" width="18" height="18" rx="3" />
                 <circle cx="8.5" cy="8.5" r="1.5" />
                 <path d="m21 15-5-5L5 21" />
+            </>
+        ),
+        invoice: (
+            <>
+                <path d="M6 2h12v20l-3-2-3 2-3-2-3 2z" />
+                <path d="M9 7h6M9 11h6M9 15h3" />
             </>
         ),
         jobs: (
@@ -813,6 +820,7 @@ function Settings() {
                             ["Dashboard", "dashboard", "dashboard"],
                             ["Jobs", "jobs", "jobs"],
                             ["Quotes", "document", "quotes"],
+                            ["Invoices", "invoice", "invoices"],
                             ["Customers", "customers", "customers"],
                             ["Calendar", "calendar", "calendar"],
                         ] as [string, IconName, MobilePage][]
@@ -1000,8 +1008,8 @@ function Settings() {
                         ["Dashboard", "dashboard", "dashboard"],
                         ["Jobs", "jobs", "jobs"],
                         ["Quotes", "document", "quotes"],
+                        ["Invoices", "invoice", "invoices"],
                         ["Customers", "customers", "customers"],
-                        ["Calendar", "calendar", "calendar"],
                         ["Settings", "more", "settings"],
                     ] as [string, IconName, MobilePage][]
                 ).map(([label, icon, target]) => (

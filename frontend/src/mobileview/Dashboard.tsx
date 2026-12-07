@@ -443,7 +443,7 @@ function Dashboard() {
                     <QuickAction
                         icon="invoice"
                         label="Invoice"
-                        onClick={() => notify("New invoice started")}
+                        onClick={() => navigate("invoices")}
                     />
                 </section>
 
@@ -563,13 +563,13 @@ function Dashboard() {
                         <section aria-labelledby="invoices-title">
                             <div className="section-header standalone-header">
                                 <h2 id="invoices-title">Invoices</h2>
-                                <button className="text-button" onClick={() => notify("All invoices opened")}>
+                                <button className="text-button" onClick={() => navigate("invoices")}>
                                     View all
                                     <Icon name="chevron" size={16} />
                                 </button>
                             </div>
                             <div className="invoice-grid">
-                                <button className="invoice-card" onClick={() => notify("Sent invoices opened")}>
+                                <button className="invoice-card" onClick={() => navigate("invoices")}>
                                     <span className="invoice-icon tone-blue">
                                         <Icon name="invoice" size={18} />
                                     </span>
@@ -577,7 +577,7 @@ function Dashboard() {
                                     <strong>{populated ? "7" : "0"}</strong>
                                     <small>{populated ? "$8,460" : "$0"}</small>
                                 </button>
-                                <button className="invoice-card" onClick={() => notify("Unpaid invoices opened")}>
+                                <button className="invoice-card" onClick={() => navigate("invoices")}>
                                     <span className="invoice-icon tone-amber">
                                         <Icon name="clock" size={18} />
                                     </span>
@@ -587,7 +587,7 @@ function Dashboard() {
                                 </button>
                                 <button
                                     className="invoice-card overdue"
-                                    onClick={() => notify("Overdue invoices opened")}
+                                    onClick={() => navigate("invoices")}
                                 >
                                     <span className="invoice-icon tone-red">
                                         <Icon name="warning" size={18} />
@@ -650,8 +650,8 @@ function Dashboard() {
                         ["Dashboard", "dashboard", "dashboard"],
                         ["Jobs", "jobs", "jobs"],
                         ["Quotes", "quote", "quotes"],
+                        ["Invoices", "invoice", "invoices"],
                         ["Customers", "customers", "customers"],
-                        ["Calendar", "calendar", "calendar"],
                         ["Settings", "more", "settings"],
                     ] as [string, IconName, MobilePage][]
                 ).map(([label, icon, target]) => (

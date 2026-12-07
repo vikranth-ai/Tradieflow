@@ -450,6 +450,59 @@
   font-variant-numeric: tabular-nums;
 }
 
+.inv-payment-trailing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.inv-receipt-btn {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--text-link);
+  padding: 2px var(--space-2);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.inv-receipt-btn:hover {
+  border-color: var(--border-control);
+  background: var(--surface-canvas);
+}
+
+.inv-receipt-modal {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+}
+
+.inv-receipt-scroll {
+  padding: var(--space-4) var(--space-5);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  background: var(--surface-sunken);
+}
+
+.inv-receipt-paper {
+  min-height: auto;
+}
+
+.inv-receipt-share-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-medium);
+  overflow: hidden;
+}
+
 .inv-timeline-list {
   padding: var(--space-4);
   display: flex;

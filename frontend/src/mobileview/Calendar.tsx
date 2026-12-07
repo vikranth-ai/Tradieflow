@@ -10,6 +10,7 @@ type IconName =
     | "close"
     | "customers"
     | "dashboard"
+    | "invoice"
     | "jobs"
     | "more"
     | "plus"
@@ -144,6 +145,12 @@ function Icon({ name, size = 21 }: { name: IconName; size?: number }) {
                 <rect x="14" y="14" width="7" height="7" rx="2" />
             </>
         ),
+        invoice: (
+            <>
+                <path d="M6 2h12v20l-3-2-3 2-3-2-3 2z" />
+                <path d="M9 7h6M9 11h6M9 15h3" />
+            </>
+        ),
         jobs: (
             <>
                 <rect x="3" y="7" width="18" height="13" rx="2" />
@@ -192,8 +199,8 @@ function CalendarBottomNav() {
                     ["Dashboard", "dashboard", "dashboard"],
                     ["Jobs", "jobs", "jobs"],
                     ["Quotes", "quote", "quotes"],
+                    ["Invoices", "invoice", "invoices"],
                     ["Customers", "customers", "customers"],
-                    ["Calendar", "calendar", "calendar"],
                     ["Settings", "more", "settings"],
                 ] as [string, IconName, MobilePage][]
             ).map(([label, icon, target]) => (

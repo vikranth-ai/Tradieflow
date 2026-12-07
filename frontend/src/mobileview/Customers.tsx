@@ -469,8 +469,8 @@ function BottomNav() {
                     ["Dashboard", "dashboard", "dashboard"],
                     ["Jobs", "jobs", "jobs"],
                     ["Quotes", "quote", "quotes"],
+                    ["Invoices", "invoice", "invoices"],
                     ["Customers", "customers", "customers"],
-                    ["Calendar", "calendar", "calendar"],
                     ["Settings", "more", "settings"],
                 ] as [string, IconName, MobilePage][]
             ).map(([label, icon, target]) => (
