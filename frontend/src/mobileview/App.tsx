@@ -5,7 +5,14 @@ import Jobs from "./Jobs";
 import Quotes from "./Quotes";
 import Invoices from "./Invoices";
 import Calendar from "./Calendar";
-import { NavigationContext, useNavigate, type MobilePage, type NavigateFn } from "./navigation";
+import MobileBottomNav from "./MobileBottomNav";
+import {
+    BottomNavVisibilityContext,
+    NavigationContext,
+    useNavigate,
+    type MobilePage,
+    type NavigateFn,
+} from "./navigation";
 import "./index.css";
 
 export type { MobilePage };
@@ -796,8 +803,12 @@ function AuthApp() {
 
 function App() {
     const [page, setPage] = useState<MobilePage>("auth");
+    const [showBottomNav, setShowBottomNav] = useState(true);
 
-    const navigate: NavigateFn = (next) => setPage(next);
+    const navigate: NavigateFn = (next) => {
+        setShowBottomNav(next !== "auth");
+        setPage(next);
+    };
 
     const pageNode = (() => {
         switch (page) {
@@ -814,7 +825,16 @@ function App() {
 
     return (
         <NavigationContext.Provider value={navigate}>
-            <div className="mobileview-root">{pageNode}</div>
+            <BottomNavVisibilityContext.Provider value={setShowBottomNav}>
+                <div className="mobileview-root">
+                    {pageNode}
+                    <MobileBottomNav
+                        activePage={page}
+                        visible={page !== "auth" && showBottomNav}
+                        onNavigate={navigate}
+                    />
+                </div>
+            </BottomNavVisibilityContext.Provider>
         </NavigationContext.Provider>
     );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import "./Jobs.css";
-import { useNavigate, type MobilePage } from "./navigation";
+import { useBottomNavVisibility, useNavigate } from "./navigation";
 
 type JobStatus = "New" | "Scheduled" | "In Progress" | "Completed" | "Cancelled";
 type Screen = "list" | "create" | "details" | "edit";
@@ -301,33 +301,6 @@ function Search({ value, onChange }: { value: string; onChange: (value: string) 
     );
 }
 
-function BottomNav() {
-    const navigate = useNavigate();
-    return (
-        <nav className="jobs-bottom-nav" aria-label="Main navigation">
-            {(
-                [
-                    ["Dashboard", "dashboard", "dashboard"],
-                    ["Jobs", "jobs", "jobs"],
-                    ["Quotes", "quote", "quotes"],
-                    ["Invoices", "invoice", "invoices"],
-                    ["Customers", "customers", "customers"],
-                    ["Settings", "more", "settings"],
-                ] as [string, IconName, MobilePage][]
-            ).map(([label, icon, target]) => (
-                <button
-                    className={label === "Jobs" ? "active" : ""}
-                    key={label}
-                    onClick={() => navigate(target)}
-                >
-                    <Icon name={icon} />
-                    <span>{label}</span>
-                </button>
-            ))}
-        </nav>
-    );
-}
-
 function JobCard({ job, customer, onOpen }: { job: Job; customer: Customer; onOpen: () => void }) {
     return (
         <button className="job-card" onClick={onOpen}>
@@ -478,7 +451,6 @@ function JobList({
                 <Icon name="plus" size={20} />
                 New job
             </button>
-            <BottomNav />
             {dateSheet && (
                 <div className="job-overlay" onMouseDown={() => setDateSheet(false)}>
                     <section
@@ -1058,6 +1030,7 @@ function StatusSheet({
 function Jobs() {
     const [jobs, setJobs] = useState(seedJobs);
     const [screen, setScreen] = useState<Screen>("list");
+    useBottomNavVisibility(screen === "list");
     const [selectedId, setSelectedId] = useState(1);
     const [loading, setLoading] = useState(true);
     const [statusSheet, setStatusSheet] = useState<{ open: boolean; preset?: JobStatus }>({

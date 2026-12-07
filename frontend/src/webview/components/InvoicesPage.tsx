@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { AlertCircle, ArrowUpDown, Ban, Pencil, Send } from "lucide-react";
+import { AlertCircle, ArrowUpDown, Ban, Pencil, RotateCcw, Send } from "lucide-react";
+import { ReceiptPrinter, useReceiptPrintStage } from "../../components/ReceiptPrinter";
 import "./InvoicesPage.css";
 
 export type InvoiceStatus =
@@ -527,6 +528,7 @@ export default function InvoicesPage({
   const [receiptTarget, setReceiptTarget] = useState<{
     invoiceId: number;
     paymentId: number;
+    animate?: boolean;
   } | null>(null);
   const [toast, setToast] = useState<{ message: string; receiptAction?: { invoiceId: number; paymentId: number } } | null>(null);
 
@@ -665,6 +667,7 @@ export default function InvoicesPage({
     const prevTotals = calcInvoiceTotals(inv);
     const remaining = Math.max(0, prevTotals.balance - payment.amount);
     setPaymentTarget(null);
+    setReceiptTarget({ invoiceId: inv.id, paymentId, animate: true });
     showToast(
       remaining <= 0 ? "Payment recorded. Invoice paid." : "Payment recorded",
       { invoiceId: inv.id, paymentId }
@@ -735,7 +738,7 @@ export default function InvoicesPage({
     if (!receiptTarget) return null;
     const inv = invoices.find((i) => i.id === receiptTarget.invoiceId);
     const pay = inv?.payments.find((p) => p.id === receiptTarget.paymentId);
-    return inv && pay ? { invoice: inv, payment: pay } : null;
+    return inv && pay ? { invoice: inv, payment: pay, animate: Boolean(receiptTarget.animate) } : null;
   }, [receiptTarget, invoices]);
 
   // === SCREEN 3 & 5: INVOICE DETAILS PAGE ===
@@ -989,8 +992,10 @@ export default function InvoicesPage({
 
         {activeReceipt && (
           <PaymentReceiptModal
+            key={`${activeReceipt.invoice.id}-${activeReceipt.payment.id}`}
             invoice={activeReceipt.invoice}
             payment={activeReceipt.payment}
+            animatePrint={activeReceipt.animate}
             onClose={() => setReceiptTarget(null)}
             onShare={(channel, recipient) =>
               handleShareReceipt(activeReceipt.invoice, activeReceipt.payment, channel, recipient)
@@ -1344,8 +1349,18 @@ export default function InvoicesPage({
 
       {activeReceipt && (
         <PaymentReceiptModal
+          key={`${activeReceipt.invoice.id}-${activeReceipt.payment.id}`}
           invoice={activeReceipt.invoice}
           payment={activeReceipt.payment}
+          animatePrint={activeReceipt.animate}
+          onViewInvoice={
+            selectedId !== activeReceipt.invoice.id
+              ? () => {
+                  setSelectedId(activeReceipt.invoice.id);
+                  setReceiptTarget(null);
+                }
+              : undefined
+          }
           onClose={() => setReceiptTarget(null)}
           onShare={(channel, recipient) =>
             handleShareReceipt(activeReceipt.invoice, activeReceipt.payment, channel, recipient)
@@ -1851,18 +1866,24 @@ function InvoiceShareModal({
 function PaymentReceiptModal({
   invoice,
   payment,
+  animatePrint = false,
+  onViewInvoice,
   onClose,
   onShare,
   renderIcon,
 }: {
   invoice: InvoiceRecord;
   payment: InvoicePayment;
+  animatePrint?: boolean;
+  onViewInvoice?: () => void;
   onClose: () => void;
   onShare: (channel: "email" | "sms", recipient: string) => void;
   renderIcon: (name: any, size?: number) => ReactNode;
 }) {
   const totals = calcInvoiceTotals(invoice);
   const firstName = invoice.customer.split(" ")[0];
+  const gstIncluded = Math.round((payment.amount / 11) * 100) / 100;
+  const [stage, replay] = useReceiptPrintStage(animatePrint);
   const [channel, setChannel] = useState<"email" | "sms">("email");
   const [recipient, setRecipient] = useState(invoice.email);
   const [message, setMessage] = useState(
@@ -1898,6 +1919,13 @@ function PaymentReceiptModal({
             </h2>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button
+              className="settings-button secondary"
+              onClick={replay}
+              title="Replay receipt print animation"
+            >
+              <RotateCcw size={14} aria-hidden="true" /> Replay
+            </button>
             <button className="settings-button secondary" onClick={() => window.print()}>
               {renderIcon("file", 14)} Print PDF
             </button>
@@ -1908,65 +1936,93 @@ function PaymentReceiptModal({
         </header>
 
         <div className="inv-receipt-scroll">
-          <div className="quote-paper inv-receipt-paper">
-            <div className="quote-paper-accent" />
-            <header>
-              <div>
-                <strong style={{ fontSize: "var(--text-heading)", color: "var(--text-primary)" }}>
-                  John's Electrical
-                </strong>
-                <div style={{ fontSize: "var(--text-caption)", color: "var(--text-secondary)", marginTop: 2 }}>
-                  Port Macquarie NSW 2444 · ABN 12 345 678 901 · Lic #EC-48219
+          <ReceiptPrinter.Root stage={stage}>
+            <ReceiptPrinter.Machine>
+              <ReceiptPrinter.Header title="TradieFlow Pay">
+                <ReceiptPrinter.Status
+                  processingLabel="Recording payment…"
+                  printingLabel="Printing receipt…"
+                  completeLabel="Payment recorded"
+                />
+              </ReceiptPrinter.Header>
+              <ReceiptPrinter.Screen>
+                <div className="rp-screen-row">
+                  <span className="rp-screen-label">AMOUNT PAID</span>
+                  <span className="rp-screen-label rp-paper-mono">{payment.receiptNumber}</span>
                 </div>
-              </div>
-              <div>
-                <strong>PAYMENT RECEIPT</strong>
-                <span>{payment.receiptNumber}</span>
-              </div>
-            </header>
+                <div className="rp-screen-row">
+                  <strong className="rp-screen-amount">{moneyFmt(payment.amount)}</strong>
+                </div>
+                <div className="rp-screen-meta">
+                  {invoice.customer} · {payment.method} · {invoice.number}
+                </div>
+              </ReceiptPrinter.Screen>
+            </ReceiptPrinter.Machine>
 
-            <div className="quote-paper-meta">
-              <div>
-                <small>Received from</small>
-                <strong>{invoice.customer}</strong>
-                <span>{invoice.address}</span>
-              </div>
-              <div>
-                <span>
-                  <small>Payment date</small>
-                  {payment.date}
-                </span>
-                <span>
-                  <small>Method</small>
-                  {payment.method}
-                </span>
-                <span>
-                  <small>Invoice ref</small>
-                  {invoice.number}
-                </span>
-              </div>
-            </div>
-
-            <div className="quote-paper-totals" style={{ width: "100%", marginTop: 18 }}>
-              <span>
-                Invoice total ({invoice.number}) <b>{moneyFmt(totals.total)}</b>
-              </span>
-              <span>
-                Payment received ({payment.method}) <b style={{ color: "var(--text-success)" }}>{moneyFmt(payment.amount)}</b>
-              </span>
-              {payment.note && (
-                <span>
-                  Reference note <b>{payment.note}</b>
-                </span>
-              )}
-              <strong>
-                Remaining balance owing{" "}
-                <b style={{ color: totals.balance <= 0 ? "var(--text-success)" : "var(--text-primary)" }}>
-                  {moneyFmt(totals.balance)}
-                </b>
-              </strong>
-            </div>
-          </div>
+            <ReceiptPrinter.Output emptyLabel="Preparing payment receipt…">
+              <ReceiptPrinter.Paper>
+                <div className="rp-paper-header">
+                  <div className="rp-paper-brand">
+                    <span className="rp-paper-logo">T</span>
+                    <div className="rp-paper-brand-copy">
+                      <strong>John's Electrical</strong>
+                      <small>ABN 12 345 678 901 · Lic #EC-48219</small>
+                      <small>Port Macquarie NSW 2444</small>
+                    </div>
+                  </div>
+                </div>
+                <h2 className="rp-paper-title">PAYMENT RECEIPT</h2>
+                <div className="rp-paper-section rp-paper-mono">
+                  <div className="rp-paper-row">
+                    <span>Receipt no.</span>
+                    <b>{payment.receiptNumber}</b>
+                  </div>
+                  <div className="rp-paper-row">
+                    <span>Date</span>
+                    <b>{payment.date}</b>
+                  </div>
+                  <div className="rp-paper-row">
+                    <span>Invoice no.</span>
+                    <b>{invoice.number}</b>
+                  </div>
+                  <div className="rp-paper-row">
+                    <span>Method</span>
+                    <b>{payment.method}</b>
+                  </div>
+                </div>
+                <div className="rp-paper-party">
+                  <small>RECEIVED FROM</small>
+                  <strong>{invoice.customer}</strong>
+                  <span>{invoice.job}</span>
+                </div>
+                <div className="rp-paper-section">
+                  <div className="rp-paper-row">
+                    <span>Invoice total</span>
+                    <b>{moneyFmt(totals.total)}</b>
+                  </div>
+                  <div className="rp-paper-row">
+                    <span>GST included (10%)</span>
+                    <b>{moneyFmt(gstIncluded)}</b>
+                  </div>
+                  {payment.note && (
+                    <div className="rp-paper-row">
+                      <span>Note</span>
+                      <b>{payment.note}</b>
+                    </div>
+                  )}
+                </div>
+                <div className="rp-paper-total">
+                  <span>Amount paid</span>
+                  <strong>{moneyFmt(payment.amount)}</strong>
+                </div>
+                <div className={`rp-paper-balance ${totals.balance > 0 ? "owing" : ""}`}>
+                  <span>Remaining balance</span>
+                  <strong>{totals.balance <= 0 ? "Paid in full" : moneyFmt(totals.balance)}</strong>
+                </div>
+                <p className="rp-paper-thanks">Thank you for your payment.</p>
+              </ReceiptPrinter.Paper>
+            </ReceiptPrinter.Output>
+          </ReceiptPrinter.Root>
 
           <div className="inv-receipt-share-card">
             <div className="send-channel-tabs">
@@ -1997,9 +2053,16 @@ function PaymentReceiptModal({
         </div>
 
         <footer className="inv-modal-footer">
-          <button className="inv-tertiary-btn inv-cancel-link" onClick={onClose}>
-            Close
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button className="inv-tertiary-btn inv-cancel-link" onClick={onClose}>
+              Done
+            </button>
+            {onViewInvoice && (
+              <button className="settings-button secondary" onClick={onViewInvoice}>
+                View invoice
+              </button>
+            )}
+          </div>
           <button
             className="settings-button primary"
             onClick={() => onShare(channel, recipient)}

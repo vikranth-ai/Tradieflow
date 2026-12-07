@@ -1,6 +1,6 @@
 import "./Dashboard.css";
 import { useEffect, useState, type ReactNode } from "react";
-import { useNavigate, type MobilePage } from "./navigation";
+import { useNavigate } from "./navigation";
 
 type DashboardState = "populated" | "empty" | "loading";
 type IconName =
@@ -337,7 +337,6 @@ function Dashboard() {
     const [refreshing, setRefreshing] = useState(false);
     const [hasNotification, setHasNotification] = useState(true);
     const [toast, setToast] = useState("");
-    const [activeTab, setActiveTab] = useState("Dashboard");
 
     useEffect(() => {
         if (!toast) return;
@@ -643,31 +642,6 @@ function Dashboard() {
                     </div>
                 )}
             </main>
-
-            <nav className="bottom-nav" aria-label="Main navigation">
-                {(
-                    [
-                        ["Dashboard", "dashboard", "dashboard"],
-                        ["Jobs", "jobs", "jobs"],
-                        ["Quotes", "quote", "quotes"],
-                        ["Invoices", "invoice", "invoices"],
-                        ["Customers", "customers", "customers"],
-                        ["Settings", "more", "settings"],
-                    ] as [string, IconName, MobilePage][]
-                ).map(([label, icon, target]) => (
-                    <button
-                        key={label}
-                        className={activeTab === label ? "active" : ""}
-                        onClick={() => {
-                            setActiveTab(label);
-                            navigate(target);
-                        }}
-                    >
-                        <Icon name={icon} size={22} />
-                        <span>{label}</span>
-                    </button>
-                ))}
-            </nav>
         </div>
     );
 }

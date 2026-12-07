@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import "./Quotes.css";
-import { useNavigate, type MobilePage } from "./navigation";
+import { useBottomNavVisibility, useNavigate } from "./navigation";
 
 type QuoteStatus = "Draft" | "Sent" | "Accepted" | "Rejected" | "Expired";
 type Screen = "list" | "templates" | "builder" | "preview" | "sent" | "details";
@@ -590,35 +590,7 @@ function QuoteList({
             <button className="quote-fab" onClick={onNew}>
                 <Icon name="plus" size={20} /> New quote
             </button>
-            <QuoteBottomNav />
         </div>
-    );
-}
-
-function QuoteBottomNav() {
-    const navigate = useNavigate();
-    return (
-        <nav className="quotes-bottom-nav" aria-label="Main navigation">
-            {(
-                [
-                    ["Dashboard", "dashboard", "dashboard"],
-                    ["Jobs", "jobs", "jobs"],
-                    ["Quotes", "quote", "quotes"],
-                    ["Invoices", "invoice", "invoices"],
-                    ["Customers", "customers", "customers"],
-                    ["Settings", "more", "settings"],
-                ] as [string, IconName, MobilePage][]
-            ).map(([label, icon, pageKey]) => (
-                <button
-                    className={label === "Quotes" ? "active" : ""}
-                    onClick={() => navigate(pageKey)}
-                    key={label}
-                >
-                    <Icon name={icon} />
-                    <span>{label}</span>
-                </button>
-            ))}
-        </nav>
     );
 }
 
@@ -1509,6 +1481,7 @@ function QuoteDetails({
 function Quotes() {
     const [quotes, setQuotes] = useState(seedQuotes);
     const [screen, setScreen] = useState<Screen>("list");
+    useBottomNavVisibility(screen === "list");
     const [selectedId, setSelectedId] = useState(1);
     const [loading, setLoading] = useState(true);
     const [builder, setBuilder] = useState<BuilderData>({

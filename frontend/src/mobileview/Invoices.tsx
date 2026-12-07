@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { LineItemRow, type LineItem } from "./Quotes";
-import { useNavigate, type MobilePage } from "./navigation";
+import { useBottomNavVisibility } from "./navigation";
+import { ReceiptPrinter, useReceiptPrintStage } from "../components/ReceiptPrinter";
 import "./Quotes.css";
 import "./Invoices.css";
 
@@ -9,7 +10,7 @@ type Screen = "list" | "source" | "create" | "details" | "receipt";
 type Sheet = "share" | "payment" | "reminder" | null;
 type IconName =
     | "arrow" | "calendar" | "check" | "chevron" | "close" | "customers" | "dashboard" | "document"
-    | "download" | "email" | "invoice" | "jobs" | "more" | "plus" | "quote" | "search" | "share" | "sms" | "warning";
+    | "download" | "email" | "invoice" | "jobs" | "more" | "plus" | "quote" | "replay" | "search" | "share" | "sms" | "warning";
 
 type Payment = {
     id: number;
@@ -152,6 +153,7 @@ function Icon({ name, size = 21 }: { name: IconName; size?: number }) {
         more: <><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none" /></>,
         plus: <path d="M12 5v14M5 12h14" />,
         quote: <><path d="M4 5h16v12H8l-4 4z" /><path d="M8 9h8M8 13h5" /></>,
+        replay: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></>,
         search: <path d="m21 21-4.4-4.4M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0z" />,
         share: <><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4" /></>,
         sms: <><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" /><path d="M8 10h.01M12 10h.01M16 10h.01" /></>,
@@ -238,7 +240,6 @@ function InvoiceList({
     onNew: () => void;
     onOpen: (invoice: Invoice) => void;
 }) {
-    const navigate = useNavigate();
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState<InvoiceStatus | "All">("All");
     const statuses: InvoiceStatus[] = ["Draft", "Sent", "Partially Paid", "Paid", "Overdue", "Cancelled"];
@@ -247,14 +248,6 @@ function InvoiceList({
             `${invoice.number} ${invoice.customer} ${invoice.job}`.toLowerCase().includes(search.toLowerCase()) &&
             (status === "All" || invoice.status === status)
     );
-    const navItems: [string, IconName, MobilePage][] = [
-        ["Dashboard", "dashboard", "dashboard"],
-        ["Jobs", "jobs", "jobs"],
-        ["Quotes", "quote", "quotes"],
-        ["Invoices", "invoice", "invoices"],
-        ["Customers", "customers", "customers"],
-        ["Settings", "more", "settings"],
-    ];
 
     return (
         <div className="invoice-list-screen">
@@ -349,18 +342,6 @@ function InvoiceList({
             <button className="quote-fab" onClick={onNew}>
                 <Icon name="plus" size={20} /> New invoice
             </button>
-            <nav className="invoice-bottom-nav" aria-label="Main navigation">
-                {navItems.map(([label, icon, target]) => (
-                    <button
-                        key={label}
-                        className={label === "Invoices" ? "active" : ""}
-                        onClick={() => navigate(target)}
-                    >
-                        <Icon name={icon} />
-                        <span>{label}</span>
-                    </button>
-                ))}
-            </nav>
         </div>
     );
 }
@@ -1190,15 +1171,19 @@ function InvoiceDetails({
 function PaymentReceiptScreen({
     invoice,
     payment,
+    animatePrint = false,
     onBack,
     onNotify,
 }: {
     invoice: Invoice;
     payment: Payment;
+    animatePrint?: boolean;
     onBack: () => void;
     onNotify: (msg: string) => void;
 }) {
     const [shareOpen, setShareOpen] = useState(false);
+    const [stage, replay] = useReceiptPrintStage(animatePrint);
+    const gstIncluded = Math.round((payment.amount / 11) * 100) / 100;
     const remaining = Math.max(
         0,
         total(invoice) -
@@ -1209,79 +1194,126 @@ function PaymentReceiptScreen({
 
     return (
         <div className="receipt-screen">
-            <Header title="Payment receipt" subtitle={payment.receipt} onBack={onBack} />
+            <Header
+                title="Payment receipt"
+                subtitle={payment.receipt}
+                onBack={onBack}
+                action={
+                    stage === "complete" ? (
+                        <button
+                            className="invoice-add"
+                            onClick={replay}
+                            aria-label="Replay receipt print"
+                            title="Replay print"
+                        >
+                            <Icon name="replay" size={18} />
+                        </button>
+                    ) : undefined
+                }
+            />
             <main className="receipt-content">
-                <div className="receipt-success">
-                    <span>
-                        <Icon name="check" size={25} />
-                    </span>
-                    <strong>Payment recorded</strong>
-                    <p>
-                        {money(payment.amount)} received from {invoice.customer}
-                    </p>
-                </div>
-                <article className="receipt-paper">
-                    <span className="receipt-teeth" />
-                    <div className="receipt-brand">
-                        <b>T</b>
-                        <span>
-                            <strong>Hastings Electrical Co.</strong>
-                            <small>ABN 42 123 456 789</small>
-                            <small>Port Macquarie NSW 2444</small>
-                        </span>
-                    </div>
-                    <h2>PAYMENT RECEIPT</h2>
-                    <div className="receipt-meta">
-                        <span>
-                            Receipt number <b>{payment.receipt}</b>
-                        </span>
-                        <span>
-                            Date <b>{payment.date}</b>
-                        </span>
-                    </div>
-                    <div className="receipt-party">
-                        <small>RECEIVED FROM</small>
-                        <strong>{invoice.customer}</strong>
-                        <span>Port Macquarie NSW 2444</span>
-                    </div>
-                    <div className="receipt-reference">
-                        <span>
-                            Invoice reference <b>{invoice.number}</b>
-                        </span>
-                        <span>
-                            Payment method <b>{payment.method}</b>
-                        </span>
-                        {payment.note && (
-                            <span>
-                                Note <b>{payment.note}</b>
-                            </span>
-                        )}
-                    </div>
-                    <div className="receipt-amount">
-                        <span>Amount paid</span>
-                        <strong>{money(payment.amount)}</strong>
-                    </div>
-                    <div className="receipt-balance">
-                        <span>Remaining balance</span>
-                        <strong>{remaining === 0 ? "Paid in full" : money(remaining)}</strong>
-                    </div>
-                    <p>Thank you for your payment.</p>
-                    <span className="receipt-teeth bottom" />
-                </article>
+                <ReceiptPrinter.Root stage={stage}>
+                    <ReceiptPrinter.Machine>
+                        <ReceiptPrinter.Header title="TradieFlow Pay">
+                            <ReceiptPrinter.Status
+                                processingLabel="Recording payment…"
+                                printingLabel="Printing receipt…"
+                                completeLabel="Payment recorded"
+                            />
+                        </ReceiptPrinter.Header>
+                        <ReceiptPrinter.Screen>
+                            <div className="rp-screen-row">
+                                <span className="rp-screen-label">AMOUNT PAID</span>
+                                <span className="rp-screen-label rp-paper-mono">{payment.receipt}</span>
+                            </div>
+                            <div className="rp-screen-row">
+                                <strong className="rp-screen-amount">{money(payment.amount)}</strong>
+                            </div>
+                            <div className="rp-screen-meta">
+                                {invoice.customer} · {payment.method} · {invoice.number}
+                            </div>
+                        </ReceiptPrinter.Screen>
+                    </ReceiptPrinter.Machine>
+
+                    <ReceiptPrinter.Output emptyLabel="Preparing payment receipt…">
+                        <ReceiptPrinter.Paper>
+                            <div className="rp-paper-header">
+                                <div className="rp-paper-brand">
+                                    <span className="rp-paper-logo">T</span>
+                                    <div className="rp-paper-brand-copy">
+                                        <strong>Hastings Electrical Co.</strong>
+                                        <small>ABN 42 123 456 789</small>
+                                        <small>Port Macquarie NSW 2444</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <h2 className="rp-paper-title">PAYMENT RECEIPT</h2>
+                            <div className="rp-paper-section rp-paper-mono">
+                                <div className="rp-paper-row">
+                                    <span>Receipt no.</span>
+                                    <b>{payment.receipt}</b>
+                                </div>
+                                <div className="rp-paper-row">
+                                    <span>Date</span>
+                                    <b>{payment.date}</b>
+                                </div>
+                                <div className="rp-paper-row">
+                                    <span>Invoice no.</span>
+                                    <b>{invoice.number}</b>
+                                </div>
+                                <div className="rp-paper-row">
+                                    <span>Method</span>
+                                    <b>{payment.method}</b>
+                                </div>
+                            </div>
+                            <div className="rp-paper-party">
+                                <small>RECEIVED FROM</small>
+                                <strong>{invoice.customer}</strong>
+                                <span>{invoice.job}</span>
+                            </div>
+                            <div className="rp-paper-section">
+                                <div className="rp-paper-row">
+                                    <span>GST included (10%)</span>
+                                    <b>{money(gstIncluded)}</b>
+                                </div>
+                                {payment.note && (
+                                    <div className="rp-paper-row">
+                                        <span>Note</span>
+                                        <b>{payment.note}</b>
+                                    </div>
+                                )}
+                            </div>
+                            <div className="rp-paper-total">
+                                <span>Amount paid</span>
+                                <strong>{money(payment.amount)}</strong>
+                            </div>
+                            <div className={`rp-paper-balance ${remaining > 0 ? "owing" : ""}`}>
+                                <span>Remaining balance</span>
+                                <strong>{remaining === 0 ? "Paid in full" : money(remaining)}</strong>
+                            </div>
+                            <p className="rp-paper-thanks">Thank you for your payment.</p>
+                        </ReceiptPrinter.Paper>
+                    </ReceiptPrinter.Output>
+                </ReceiptPrinter.Root>
             </main>
             <div className="receipt-actions">
                 <Button onClick={() => setShareOpen(true)}>
                     <Icon name="share" size={18} /> Share receipt
                 </Button>
-                <Button
-                    variant="secondary"
-                    onClick={() => {
-                        window.print();
-                        onNotify(`Preparing ${payment.receipt} PDF`);
-                    }}
-                >
-                    <Icon name="download" size={18} /> Download PDF
-                </Button>
+                <div className="receipt-actions-pair">
+                    <Button variant="secondary" onClick={onBack}>
+                        View invoice
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={() => {
+                            window.print();
+                            onNotify(`Preparing ${payment.receipt} PDF`);
+                        }}
+                    >
+                        <Icon name="download" size={18} /> PDF
+                    </Button>
+                </div>
             </div>
             {shareOpen && (
                 <ShareSheet
@@ -1301,9 +1333,11 @@ function PaymentReceiptScreen({
 export default function Invoices() {
     const [invoices, setInvoices] = useState<Invoice[]>(seedInvoices);
     const [screen, setScreen] = useState<Screen>("list");
+    useBottomNavVisibility(screen === "list");
     const [selectedId, setSelectedId] = useState(1);
     const [selectedSource, setSelectedSource] = useState<number | null>(null);
     const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
+    const [animateReceipt, setAnimateReceipt] = useState(false);
     const [loading, setLoading] = useState(true);
     const [paymentOpen, setPaymentOpen] = useState(false);
     const [toast, setToast] = useState("");
@@ -1382,8 +1416,10 @@ export default function Invoices() {
                 />
             ) : screen === "receipt" && selectedPayment ? (
                 <PaymentReceiptScreen
+                    key={`${selected.id}-${selectedPayment.receipt}`}
                     invoice={selected}
                     payment={selectedPayment}
+                    animatePrint={animateReceipt}
                     onBack={() => setScreen("details")}
                     onNotify={notify}
                 />
@@ -1395,6 +1431,7 @@ export default function Invoices() {
                     onPayment={() => setPaymentOpen(true)}
                     onReceipt={(payment) => {
                         setSelectedPayment(payment);
+                        setAnimateReceipt(false);
                         setScreen("receipt");
                     }}
                     onUpdate={update}
@@ -1417,6 +1454,7 @@ export default function Invoices() {
                         };
                         update(next);
                         setSelectedPayment(payment);
+                        setAnimateReceipt(true);
                         setPaymentOpen(false);
                         setScreen("receipt");
                         notify("Payment recorded");

@@ -40,9 +40,11 @@
     --j-success: var(--status-green-text);
     position: relative;
     width: min(100%, 393px);
+    max-width: 100%;
+    min-width: 0;
     min-height: 100dvh;
     margin: 0 auto;
-    overflow-x: hidden;
+    overflow-x: clip;
     color: var(--j-text);
     background: var(--j-bg);
     font-family: var(--font-body);
@@ -52,6 +54,9 @@
 .jobs-list-screen,
 .job-form-screen,
 .job-details-screen {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: 100dvh;
 }
 
@@ -61,7 +66,12 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
+    gap: var(--space-3);
     background: var(--j-surface);
+}
+
+.jobs-header>div:first-child {
+    min-width: 0;
 }
 
 .jobs-header h1,
@@ -105,12 +115,22 @@
     position: sticky;
     z-index: 8;
     top: 0;
+    display: block;
+    flex-wrap: initial;
+    align-items: initial;
+    gap: 0;
+    min-height: 0;
+    width: 100%;
+    max-width: 100%;
     padding: var(--space-3) var(--space-4);
     border-bottom: 1px solid var(--border-subtle);
     background: var(--surface-raised);
 }
 
 .job-search {
+    order: 0;
+    width: 100%;
+    min-width: 0;
     height: var(--control-default);
     padding: 0 var(--space-3);
     display: flex;
@@ -156,12 +176,19 @@
 }
 
 .job-filter-row {
+    max-width: calc(100% + var(--space-4) * 2);
+    min-width: 0;
     margin: var(--space-3) calc(-1 * var(--space-4)) 0;
     padding: 0 var(--space-4) var(--space-1);
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     gap: var(--space-2);
     scrollbar-width: none;
+}
+
+.job-filter-row::-webkit-scrollbar {
+    display: none;
 }
 
 .job-filter-row button {
@@ -225,15 +252,21 @@
 }
 
 .jobs-list-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: 520px;
     padding: 12px 16px 180px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 10px;
 }
 
 .job-card {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: 112px;
     padding: var(--space-4);
     border: 1px solid var(--border-subtle);
@@ -246,7 +279,7 @@
 
 .job-card-top {
     display: grid;
-    grid-template-columns: 42px 1fr 18px;
+    grid-template-columns: 42px minmax(0, 1fr) 18px;
     align-items: center;
     gap: 10px;
 }
@@ -291,18 +324,22 @@
     margin-top: 12px;
     padding-top: 11px;
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 9px;
     border-top: 1px solid var(--j-border);
 }
 
 .job-card-bottom>span:first-child {
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 5px;
+    overflow: hidden;
     color: var(--j-muted);
     font-size: var(--text-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .job-card-bottom>strong {
@@ -384,7 +421,7 @@
     min-height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
     padding: 0 2px env(safe-area-inset-bottom);
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     transform: translateX(-50%);
     border-top: 1px solid var(--border-subtle);
     background: var(--surface-raised);
@@ -395,6 +432,7 @@
     min-width: 0;
     min-height: var(--tabbar-height);
     padding: var(--space-1) 1px;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -408,6 +446,12 @@
     line-height: var(--lh-caption);
     font-weight: 600;
     white-space: nowrap;
+}
+
+.jobs-bottom-nav button span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .jobs-bottom-nav button.active {
@@ -461,7 +505,7 @@
     min-height: 130px;
     padding: 14px;
     display: grid;
-    grid-template-columns: 42px 1fr 18px;
+    grid-template-columns: 42px minmax(0, 1fr) 18px;
     gap: 10px;
     border: 1px solid var(--j-border);
     border-radius: 14px;
@@ -590,11 +634,15 @@
     min-height: 88px;
     padding: max(24px, env(safe-area-inset-top)) 16px 10px;
     display: grid;
-    grid-template-columns: 48px 1fr 48px;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
     align-items: center;
     gap: 10px;
     border-bottom: 1px solid var(--j-border);
     background: var(--surface-raised);
+}
+
+.job-subheader>div {
+    min-width: 0;
 }
 
 .job-subheader>button,
@@ -614,13 +662,18 @@
 }
 
 .job-form-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding: 18px 16px 44px;
 }
 
 .job-form-content>section {
+    min-width: 0;
     margin-bottom: 14px;
     padding: 17px 15px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 17px;
     border: 1px solid var(--j-border);
     border-radius: 14px;
@@ -654,6 +707,8 @@
 .job-field select,
 .cancel-reason textarea {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: var(--control-default);
     padding: var(--space-2) var(--space-4);
     border: 1.5px solid var(--border-control);
@@ -705,10 +760,11 @@
 
 .customer-selector {
     width: 100%;
+    min-width: 0;
     min-height: 62px;
     padding: 8px 10px;
     display: grid;
-    grid-template-columns: 42px 1fr 18px;
+    grid-template-columns: 42px minmax(0, 1fr) 18px;
     align-items: center;
     gap: 9px;
     border: 1px solid var(--border-subtle);
@@ -718,6 +774,10 @@
     text-align: left;
 }
 
+.customer-selector>svg:first-child {
+    justify-self: center;
+}
+
 .customer-selector>span:nth-child(2) {
     min-width: 0;
     display: grid;
@@ -725,12 +785,18 @@
 }
 
 .customer-selector strong {
+    overflow: hidden;
     font-size: var(--text-body-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .customer-selector small {
+    overflow: hidden;
     color: var(--j-muted);
     font-size: var(--text-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .picker-avatar {
@@ -767,6 +833,8 @@
 .job-select {
     position: relative;
     display: flex;
+    width: 100%;
+    min-width: 0;
 }
 
 .cost-input b {
@@ -798,7 +866,7 @@
 
 .job-date-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px;
 }
 
@@ -900,11 +968,14 @@
 }
 
 .customer-picker-sheet {
+    display: flex;
+    flex-direction: column;
     height: min(82dvh, 690px);
 }
 
 .job-customer-list {
-    max-height: 510px;
+    flex: 1;
+    min-height: 0;
     margin-top: 13px;
     overflow-y: auto;
 }
@@ -921,7 +992,7 @@
     min-height: 67px;
     padding: 9px;
     display: grid;
-    grid-template-columns: 42px 1fr 24px;
+    grid-template-columns: 42px minmax(0, 1fr) 24px;
     align-items: center;
     gap: 9px;
     border: 0;
@@ -932,17 +1003,24 @@
 }
 
 .job-customer-list>button>span:nth-child(2) {
+    min-width: 0;
     display: grid;
     gap: 4px;
 }
 
 .job-customer-list strong {
+    overflow: hidden;
     font-size: var(--text-body-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .job-customer-list small {
+    overflow: hidden;
     color: var(--j-muted);
     font-size: var(--text-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .job-customer-list>button>i {
@@ -1015,6 +1093,9 @@
 }
 
 .job-detail-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding: 18px 16px 60px;
 }
 
@@ -1028,6 +1109,7 @@
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.7px;
+    overflow-wrap: anywhere;
 }
 
 .job-detail-hero>span:nth-of-type(2) {
@@ -1078,12 +1160,16 @@
 }
 
 .detail-customer>span:nth-child(2) {
+    min-width: 0;
     display: grid;
     gap: 4px;
 }
 
 .detail-customer strong {
+    overflow: hidden;
     font-size: var(--text-body-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .detail-customer small {
@@ -1122,7 +1208,7 @@
     min-height: 61px;
     padding: 10px 0;
     display: grid;
-    grid-template-columns: 28px 1fr;
+    grid-template-columns: 28px minmax(0, 1fr);
     align-items: center;
     gap: 9px;
     border-block: 1px solid var(--j-border);
@@ -1130,6 +1216,7 @@
 }
 
 .job-info-row span {
+    min-width: 0;
     display: grid;
     gap: 3px;
 }
@@ -1143,16 +1230,18 @@
 .job-info-row strong {
     color: var(--j-text);
     font-size: var(--text-body-sm);
+    overflow-wrap: anywhere;
 }
 
 .job-info-grid {
     padding-top: 14px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 14px;
 }
 
 .job-info-grid span {
+    min-width: 0;
     display: grid;
     gap: 4px;
 }
@@ -1179,7 +1268,7 @@
     min-height: 72px;
     padding: 10px 12px;
     display: grid;
-    grid-template-columns: 40px 1fr auto;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
     grid-template-rows: 1fr 1fr;
     align-items: center;
     gap: 0 10px;
@@ -1202,14 +1291,22 @@
 }
 
 .linked-grid strong {
+    min-width: 0;
+    overflow: hidden;
     align-self: end;
     font-size: var(--text-body-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .linked-grid small {
+    min-width: 0;
+    overflow: hidden;
     align-self: start;
     color: var(--j-muted);
     font-size: var(--text-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .linked-grid b {
@@ -1425,6 +1522,56 @@
 
 
 
+
+@media (max-width: 699px) {
+    .jobs-app {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .jobs-header {
+        min-height: var(--appbar-height);
+        padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-4) var(--space-3);
+        align-items: center;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .job-subheader,
+    .job-detail-topbar {
+        min-height: var(--appbar-height);
+        padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-3) var(--space-2);
+    }
+
+    .jobs-bottom-nav {
+        left: 0;
+        right: 0;
+        width: 100%;
+        transform: none;
+    }
+
+    .job-sheet {
+        width: 100%;
+    }
+
+    .job-fab {
+        right: var(--space-4);
+    }
+
+    .job-toast {
+        left: var(--space-4);
+        right: var(--space-4);
+    }
+}
+
+@media (max-width: 380px) {
+    .jobs-bottom-nav button {
+        font-size: 10px;
+    }
+
+    .job-date-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 
 @media (min-width: 700px) {
     .jobs-app {

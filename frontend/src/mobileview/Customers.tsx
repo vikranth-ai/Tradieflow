@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import "./Customers.css";
-import { useNavigate, type MobilePage } from "./navigation";
+import { useBottomNavVisibility, useNavigate } from "./navigation";
 
 type Screen = "list" | "add" | "profile" | "edit" | "archived";
 type IconName =
@@ -460,33 +460,6 @@ function CustomerRow({
     );
 }
 
-function BottomNav() {
-    const navigate = useNavigate();
-    return (
-        <nav className="customers-bottom-nav" aria-label="Main navigation">
-            {(
-                [
-                    ["Dashboard", "dashboard", "dashboard"],
-                    ["Jobs", "jobs", "jobs"],
-                    ["Quotes", "quote", "quotes"],
-                    ["Invoices", "invoice", "invoices"],
-                    ["Customers", "customers", "customers"],
-                    ["Settings", "more", "settings"],
-                ] as [string, IconName, MobilePage][]
-            ).map(([label, icon, target]) => (
-                <button
-                    className={label === "Customers" ? "active" : ""}
-                    key={label}
-                    onClick={() => navigate(target)}
-                >
-                    <Icon name={icon} />
-                    <span>{label}</span>
-                </button>
-            ))}
-        </nav>
-    );
-}
-
 function CustomerList({
     customers,
     mode,
@@ -591,7 +564,6 @@ function CustomerList({
                     New customer
                 </button>
             )}
-            <BottomNav />
         </div>
     );
 }
@@ -1083,6 +1055,7 @@ function CustomerPicker({
 function Customers() {
     const [customers, setCustomers] = useState(seedCustomers);
     const [screen, setScreen] = useState<Screen>("list");
+    useBottomNavVisibility(screen === "list" || screen === "archived");
     const [listMode, setListMode] = useState<"active" | "archived">("active");
     const [selectedId, setSelectedId] = useState(1);
     const [loading, setLoading] = useState(true);

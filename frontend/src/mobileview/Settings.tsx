@@ -1002,27 +1002,6 @@ function Settings() {
                     </button>
                 </div>
             )}
-            <nav className="settings-bottom-nav" aria-label="Main navigation">
-                {(
-                    [
-                        ["Dashboard", "dashboard", "dashboard"],
-                        ["Jobs", "jobs", "jobs"],
-                        ["Quotes", "document", "quotes"],
-                        ["Invoices", "invoice", "invoices"],
-                        ["Customers", "customers", "customers"],
-                        ["Settings", "more", "settings"],
-                    ] as [string, IconName, MobilePage][]
-                ).map(([label, icon, target]) => (
-                    <button
-                        className={label === "Settings" ? "active" : ""}
-                        key={label}
-                        onClick={() => navigate(target)}
-                    >
-                        <Icon name={icon} />
-                        <span>{label}</span>
-                    </button>
-                ))}
-            </nav>
         </div>
     );
 }

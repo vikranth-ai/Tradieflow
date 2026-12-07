@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { useNavigate, type MobilePage } from "./navigation";
+import { useNavigate } from "./navigation";
 import "./Calendar.css";
 
 type JobStatus = "New" | "Scheduled" | "In Progress" | "Completed" | "Cancelled";
@@ -187,33 +187,6 @@ function StatusChip({ status }: { status: JobStatus }) {
             <i />
             {status}
         </span>
-    );
-}
-
-function CalendarBottomNav() {
-    const navigate = useNavigate();
-    return (
-        <nav className="jobs-bottom-nav calendar-bottom-nav" aria-label="Main navigation">
-            {(
-                [
-                    ["Dashboard", "dashboard", "dashboard"],
-                    ["Jobs", "jobs", "jobs"],
-                    ["Quotes", "quote", "quotes"],
-                    ["Invoices", "invoice", "invoices"],
-                    ["Customers", "customers", "customers"],
-                    ["Settings", "more", "settings"],
-                ] as [string, IconName, MobilePage][]
-            ).map(([label, icon, target]) => (
-                <button
-                    className={label === "Calendar" ? "active" : ""}
-                    onClick={() => navigate(target)}
-                    key={label}
-                >
-                    <Icon name={icon} />
-                    <span>{label}</span>
-                </button>
-            ))}
-        </nav>
     );
 }
 
@@ -582,7 +555,6 @@ function Calendar() {
                 <Icon name="plus" size={20} />
                 New job
             </button>
-            <CalendarBottomNav />
             {rescheduleJob && (
                 <RescheduleSheet
                     job={rescheduleJob}

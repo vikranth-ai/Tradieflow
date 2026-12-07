@@ -654,7 +654,7 @@
         gap: 8px;
     }
 
-    .invoice-card {
+    .app-shell .invoice-card {
         min-height: 128px;
         padding: 12px 10px;
         display: flex;
@@ -669,7 +669,7 @@
         transition: transform 120ms ease;
     }
 
-    .invoice-card.overdue {
+    .app-shell .invoice-card.overdue {
         border-color: var(--status-red-fill);
         background: var(--surface-raised);
     }
@@ -688,27 +688,27 @@
         border-radius: 10px;
     }
 
-    .invoice-card>span:nth-child(2) {
+    .app-shell .invoice-card>span:nth-child(2) {
         color: var(--muted);
         font-size: var(--text-body-sm);
         font-weight: 600;
     }
 
-    .invoice-card strong {
+    .app-shell .invoice-card strong {
         margin-top: 2px;
         font-size: 19px;
         font-weight: 800;
     }
 
-    .invoice-card small {
+    .app-shell .invoice-card small {
         margin-top: 2px;
         color: var(--muted);
         font-size: var(--text-caption);
         font-weight: 700;
     }
 
-    .overdue strong,
-    .overdue small {
+    .app-shell .overdue strong,
+    .app-shell .overdue small {
         color: var(--status-red-text);
     }
 

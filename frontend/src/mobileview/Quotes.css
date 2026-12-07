@@ -636,10 +636,12 @@
     margin-bottom: 13px;
     padding: 16px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     border: 1px solid var(--q-border);
     border-radius: 14px;
     background: var(--paper-0);
+    min-width: 0;
 }
 
 .builder-card h2 {
@@ -681,6 +683,8 @@
 .quote-field textarea,
 .quote-field select {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     min-height: var(--control-default);
     padding: 0 var(--space-3);
     border: 1.5px solid var(--border-control);
@@ -815,13 +819,15 @@
     min-height: 64px;
     padding: var(--space-3) var(--space-2);
     display: grid;
-    grid-template-columns: var(--touch-min) 1fr var(--touch-min);
+    grid-template-columns: var(--touch-min) minmax(0, 1fr) var(--touch-min);
     align-items: center;
+    gap: 0;
     border-top: 1px solid var(--border-list);
 }
 
 .line-drag,
 .line-delete {
+    position: static;
     width: var(--touch-min);
     height: var(--touch-min);
     display: grid;
@@ -836,10 +842,13 @@
 }
 
 .line-main {
+    position: static;
+    width: 100%;
     min-width: 0;
     min-height: var(--touch-min);
+    padding: 0 var(--space-1);
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-2);
     border: 0;
@@ -864,10 +873,13 @@
 }
 
 .line-main small {
+    overflow: hidden;
     color: var(--text-secondary);
     font-size: var(--text-body-sm);
     line-height: var(--lh-body-sm);
     font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .line-main small b {
@@ -884,6 +896,7 @@
     line-height: var(--lh-money);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .line-add-actions {
