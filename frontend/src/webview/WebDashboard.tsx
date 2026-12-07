@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import CalendarPage from "./components/Calendar";
+import InvoicesPage from "./components/InvoicesPage";
 
 type IconName =
   | "activity"
@@ -240,7 +241,7 @@ function Sidebar({
   open: boolean;
   close: () => void;
   active: string;
-  onNavigate: (view: "dashboard" | "auth" | "settings" | "customers" | "jobs" | "quotations" | "calendar") => void;
+  onNavigate: (view: "dashboard" | "auth" | "settings" | "customers" | "jobs" | "quotations" | "invoices" | "calendar") => void;
   onLogout: () => void;
 }) {
   return (
@@ -268,6 +269,7 @@ function Sidebar({
                 if (label === "Customers") onNavigate("customers");
                 if (label === "Jobs") onNavigate("jobs");
                 if (label === "Quotations") onNavigate("quotations");
+                if (label === "Invoices") onNavigate("invoices");
                 if (label === "Calendar") onNavigate("calendar");
                 close();
               }}
@@ -297,10 +299,12 @@ function Header({
   onMenu,
   title = "Dashboard",
   subtitle = "Good morning, John — here’s what’s happening today.",
+  onQuickCreate,
 }: {
   onMenu: () => void;
   title?: string;
   subtitle?: string;
+  onQuickCreate?: (label: string) => void;
 }) {
   const [newOpen, setNewOpen] = useState(false);
   const newRef = useRef<HTMLDivElement>(null);
@@ -344,7 +348,13 @@ function Header({
                 ["New Customer", "customers"],
                 ["New Invoice", "invoice"],
               ].map(([label, icon]) => (
-                <button key={label} onClick={() => setNewOpen(false)}>
+                <button
+                  key={label}
+                  onClick={() => {
+                    setNewOpen(false);
+                    onQuickCreate?.(label);
+                  }}
+                >
                   <span>
                     <Icon name={icon as IconName} size={18} />
                   </span>
@@ -452,7 +462,7 @@ const money = [
   },
 ];
 
-function MoneyCard({ item }: { item: (typeof money)[number] }) {
+function MoneyCard({ item, onOpenInvoices }: { item: (typeof money)[number]; onOpenInvoices?: () => void }) {
   return (
     <article className={`card money-card ${item.colour === "red" ? "overdue" : ""}`}>
       <div className="money-title">
@@ -467,13 +477,13 @@ function MoneyCard({ item }: { item: (typeof money)[number] }) {
       <div className="money-bottom">
         <strong>{item.value}</strong>
         {item.colour === "red" ? (
-          <button className="text-button">
+          <button className="text-button" onClick={onOpenInvoices}>
             Send reminder <Icon name="chevron" size={14} />
           </button>
         ) : (
-          <span>
+          <button className="text-button" onClick={onOpenInvoices}>
             View invoices <Icon name="chevron" size={14} />
-          </span>
+          </button>
         )}
       </div>
     </article>
@@ -1356,15 +1366,112 @@ function QuoteStatusChip({ status }: { status: QuoteStatus }) {
   return <span className={`quote-status ${status.toLowerCase()}`}><i />{status}</span>;
 }
 
+function LineItemRowsEditor({
+  lines,
+  onChange,
+}: {
+  lines: QuoteLine[];
+  onChange: (next: QuoteLine[]) => void;
+}) {
+  const update = (id: number, key: keyof QuoteLine, value: string | number) =>
+    onChange(lines.map((item) => (item.id === id ? { ...item, [key]: value } : item)));
+  const add = (type: "Labour" | "Material") =>
+    onChange([
+      ...lines,
+      { id: Date.now(), description: type === "Labour" ? "Labour" : "Material", qty: 1, price: 0, type },
+    ]);
+  return (
+    <>
+      <div className="line-items-head">
+        <span>Description</span>
+        <span>Qty</span>
+        <span>Unit price</span>
+        <span>Type</span>
+        <span>Total</span>
+        <span />
+      </div>
+      <div className="line-items">
+        {lines.map((item) => (
+          <div className="line-item-row" key={item.id}>
+            <input
+              aria-label="Description"
+              value={item.description}
+              onChange={(event) => update(item.id, "description", event.target.value)}
+            />
+            <input
+              aria-label="Quantity"
+              type="number"
+              min="1"
+              value={item.qty}
+              onChange={(event) => update(item.id, "qty", Number(event.target.value))}
+            />
+            <label>
+              <b>$</b>
+              <input
+                aria-label="Unit price"
+                type="number"
+                value={item.price}
+                onChange={(event) => update(item.id, "price", Number(event.target.value))}
+              />
+            </label>
+            <select
+              value={item.type}
+              onChange={(event) => update(item.id, "type", event.target.value as "Labour" | "Material")}
+            >
+              <option>Labour</option>
+              <option>Material</option>
+            </select>
+            <strong>${(item.qty * item.price).toFixed(2)}</strong>
+            <button
+              onClick={() => onChange(lines.filter((line) => line.id !== item.id))}
+              aria-label="Delete item"
+            >
+              <Icon name="trash" size={16} />
+            </button>
+          </div>
+        ))}
+      </div>
+      <div className="line-item-actions">
+        <button type="button" onClick={() => add("Labour")}>
+          <Icon name="plus" size={14} /> Add labour
+        </button>
+        <button type="button" onClick={() => add("Material")}>
+          <Icon name="plus" size={14} /> Add material
+        </button>
+      </div>
+    </>
+  );
+}
+
 function QuotePaper({
   customer = "Sarah Mitchell",
+  customerAddress = "Port Macquarie NSW 2444",
   lines,
+  docType = "QUOTATION",
+  docNumber = "QT-2025-0142",
+  issued = "25/05/2025",
+  dueLabel = "Valid until",
   validity = "24/06/2025",
+  alreadyPaid,
+  balanceDue,
+  isOverdue = false,
+  paymentTerms = "14 days",
+  notes,
   compact = false,
 }: {
   customer?: string;
+  customerAddress?: string;
   lines?: QuoteLine[];
+  docType?: string;
+  docNumber?: string;
+  issued?: string;
+  dueLabel?: string;
   validity?: string;
+  alreadyPaid?: number;
+  balanceDue?: number;
+  isOverdue?: boolean;
+  paymentTerms?: string;
+  notes?: string;
   compact?: boolean;
 }) {
   const items = lines ?? [
@@ -1373,14 +1480,96 @@ function QuotePaper({
   ];
   const subtotal = items.reduce((sum, item) => sum + item.qty * item.price, 0);
   const gst = subtotal * 0.1;
+  const total = subtotal + gst;
+  const isInvoice = docType === "TAX INVOICE";
   return (
     <div className={`quote-paper ${compact ? "compact" : ""}`}>
       <div className="quote-paper-accent" />
-      <header><QuoteLogo compact /><div><strong>QUOTATION</strong><span>QT-2025-0142</span></div></header>
-      <div className="quote-paper-meta"><div><small>Prepared for</small><strong>{customer || "Select a customer"}</strong><span>Port Macquarie NSW 2444</span></div><div><span><small>Issued</small>25/05/2025</span><span><small>Valid until</small>{validity || "—"}</span></div></div>
-      <table><thead><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td>{item.description || "Line item"}</td><td>{item.qty}</td><td>${item.price.toFixed(2)}</td><td>${(item.qty * item.price).toFixed(2)}</td></tr>)}</tbody></table>
-      <div className="quote-paper-totals"><span>Subtotal <b>${subtotal.toFixed(2)}</b></span><span>GST (10%) <b>${gst.toFixed(2)}</b></span><strong>Total (AUD) <b>${(subtotal + gst).toFixed(2)}</b></strong></div>
-      <div className="quote-paper-footer"><strong>Thank you for choosing John’s Electrical.</strong><span>Payment terms: 14 days from invoice date.</span></div>
+      <header>
+        <QuoteLogo compact />
+        <div>
+          <strong>{docType}</strong>
+          <span>{docNumber}</span>
+        </div>
+      </header>
+      <div className="quote-paper-meta">
+        <div>
+          <small>{isInvoice ? "Billed to" : "Prepared for"}</small>
+          <strong>{customer || "Select a customer"}</strong>
+          <span>{customerAddress}</span>
+        </div>
+        <div>
+          <span>
+            <small>Issued</small>
+            {issued}
+          </span>
+          <span>
+            <small>{dueLabel}</small>
+            {validity || "—"}
+          </span>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr key={item.id}>
+              <td>{item.description || "Line item"}</td>
+              <td>{item.qty}</td>
+              <td>${item.price.toFixed(2)}</td>
+              <td>${(item.qty * item.price).toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="quote-paper-totals">
+        <span>
+          Subtotal <b>${subtotal.toFixed(2)}</b>
+        </span>
+        <span>
+          GST (10%) <b>${gst.toFixed(2)}</b>
+        </span>
+        <strong>
+          Total (AUD) <b>${total.toFixed(2)}</b>
+        </strong>
+        {typeof alreadyPaid === "number" && (
+          <span>
+            Already paid <b style={{ color: "var(--text-success)" }}>−${alreadyPaid.toFixed(2)}</b>
+          </span>
+        )}
+        {typeof balanceDue === "number" && (
+          <strong>
+            Balance due{" "}
+            <b style={{ color: isOverdue ? "var(--text-error)" : "var(--text-primary)" }}>
+              ${balanceDue.toFixed(2)}
+            </b>
+          </strong>
+        )}
+      </div>
+      {isInvoice ? (
+        <div className="inv-pdf-instructions">
+          <strong>How to pay</strong>
+          <span>
+            Bank transfer (EFT) · BSB 123-456 · Account 12345678 · Reference: {docNumber}
+          </span>
+          <span>
+            Payment terms: {paymentTerms} from invoice date.
+            {notes ? ` ${notes}` : ""}
+          </span>
+        </div>
+      ) : (
+        <div className="quote-paper-footer">
+          <strong>Thank you for choosing John’s Electrical.</strong>
+          <span>Payment terms: {paymentTerms} from invoice date.</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -1442,8 +1631,6 @@ function QuoteBuilder({ back, sent }: { back: () => void; sent: () => void }) {
   const [sendOpen, setSendOpen] = useState(false);
   const [toast, setToast] = useState("");
   const subtotal = lines.reduce((sum, item) => sum + item.qty * item.price, 0);
-  const update = (id: number, key: keyof QuoteLine, value: string | number) => setLines(lines.map((item) => item.id === id ? { ...item, [key]: value } : item));
-  const add = (type: "Labour" | "Material") => setLines([...lines, { id: Date.now(), description: type === "Labour" ? "Labour" : "Material", qty: 1, price: 0, type }]);
   return (
     <main className="quote-builder-page">
       <div className="quote-builder-heading"><button className="customer-back" onClick={back}><Icon name="chevron" size={15} /> Back to quotations</button><div><div><span>Draft</span><h1>New quotation</h1><p>QT-2025-0142 · Auto-saved just now</p></div><button className="icon-button"><Icon name="more" size={19} /></button></div></div>
@@ -1451,7 +1638,7 @@ function QuoteBuilder({ back, sent }: { back: () => void; sent: () => void }) {
       <div className="quote-builder-grid">
         <div className={`quote-editor ${mobileTab === "preview" ? "mobile-hidden" : ""}`}>
           <section className="card quote-section"><header><span>1</span><div><h2>Customer and job</h2><p>Who is this quotation for?</p></div></header><div className="quote-fields-two"><SettingsField label="Customer" value={customer} onChange={setCustomer}><span className="select-wrap"><select id="field-customer" value={customer} onChange={(event) => setCustomer(event.target.value)}><option>Sarah Mitchell</option><option>Robert Bennett</option><option>Emma Chen</option></select><Icon name="chevron" size={15} /></span></SettingsField><SettingsField label="Link to job" value={job} onChange={setJob}><span className="select-wrap"><select id="field-link-to-job" value={job} onChange={(event) => setJob(event.target.value)}><option>J-1058 · Switchboard upgrade</option><option>No linked job</option></select><Icon name="chevron" size={15} /></span></SettingsField></div></section>
-          <section className="card quote-section line-items-section"><header><span>2</span><div><h2>Line items</h2><p>Add labour and materials for this quotation.</p></div></header><div className="line-items-head"><span>Description</span><span>Qty</span><span>Unit price</span><span>Type</span><span>Total</span><span /></div><div className="line-items">{lines.map((item) => <div className="line-item-row" key={item.id}><input aria-label="Description" value={item.description} onChange={(event) => update(item.id, "description", event.target.value)} /><input aria-label="Quantity" type="number" min="1" value={item.qty} onChange={(event) => update(item.id, "qty", Number(event.target.value))} /><label><b>$</b><input aria-label="Unit price" type="number" value={item.price} onChange={(event) => update(item.id, "price", Number(event.target.value))} /></label><select value={item.type} onChange={(event) => update(item.id, "type", event.target.value)}><option>Labour</option><option>Material</option></select><strong>${(item.qty * item.price).toFixed(2)}</strong><button onClick={() => setLines(lines.filter((line) => line.id !== item.id))} aria-label="Delete item"><Icon name="trash" size={16} /></button></div>)}</div><div className="line-item-actions"><button onClick={() => add("Labour")}><Icon name="plus" size={14} /> Add labour</button><button onClick={() => add("Material")}><Icon name="plus" size={14} /> Add material</button></div><div className="builder-totals"><span>Subtotal <b>${subtotal.toFixed(2)}</b></span><span>GST (10%) <b>${(subtotal * 0.1).toFixed(2)}</b></span><strong>Total <b>${(subtotal * 1.1).toFixed(2)} AUD</b></strong></div></section>
+          <section className="card quote-section line-items-section"><header><span>2</span><div><h2>Line items</h2><p>Add labour and materials for this quotation.</p></div></header><LineItemRowsEditor lines={lines} onChange={setLines} /><div className="builder-totals"><span>Subtotal <b>${subtotal.toFixed(2)}</b></span><span>GST (10%) <b>${(subtotal * 0.1).toFixed(2)}</b></span><strong>Total <b>${(subtotal * 1.1).toFixed(2)} AUD</b></strong></div></section>
           <section className="card quote-section"><header><span>3</span><div><h2>Notes and terms</h2><p>Set expectations before the customer accepts.</p></div></header><div className="quote-notes-grid"><label className="settings-field"><span>Customer notes</span><textarea value={notes} onChange={(event) => setNotes(event.target.value)} /></label><label className="settings-field"><span>Terms and conditions</span><textarea value={terms} onChange={(event) => setTerms(event.target.value)} /></label></div><div className="validity-field"><SettingsField label="Valid until" type="date" value={validity} onChange={setValidity} helper="30 days from issue date" /></div></section>
         </div>
         <aside className={`quote-preview-pane ${mobileTab === "edit" ? "mobile-hidden" : ""}`}><div className="quote-preview-head"><span><Icon name="eye" size={15} /> Live preview</span><button><Icon name="file" size={14} /> A4 PDF</button></div><div className="quote-preview-canvas"><QuotePaper customer={customer} lines={lines} validity={validity ? validity.split("-").reverse().join("/") : ""} /></div><div className="quote-preview-total"><span>Quote total <small>Including 10% GST</small></span><strong>${(subtotal * 1.1).toFixed(2)}</strong></div></aside>
@@ -2548,7 +2735,8 @@ function LogoutModal({ close, confirm }: { close: () => void; confirm: () => voi
 
 export default function App() {
   const [mobileNav, setMobileNav] = useState(false);
-  const [view, setView] = useState<"dashboard" | "auth" | "settings" | "customers" | "jobs" | "quotations" | "calendar">("dashboard");
+  const [view, setView] = useState<"dashboard" | "auth" | "settings" | "customers" | "jobs" | "quotations" | "invoices" | "calendar">("dashboard");
+  const [invoiceCreateTrigger, setInvoiceCreateTrigger] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   if (view === "auth") return <AuthFlow onDashboard={() => setView("dashboard")} />;
   return (
@@ -2563,6 +2751,18 @@ export default function App() {
       <div className="main-shell">
         <Header
           onMenu={() => setMobileNav(true)}
+          onQuickCreate={(label) => {
+            if (label === "New Invoice") {
+              setView("invoices");
+              setInvoiceCreateTrigger(true);
+            } else if (label === "New Quote") {
+              setView("quotations");
+            } else if (label === "New Job") {
+              setView("jobs");
+            } else if (label === "New Customer") {
+              setView("customers");
+            }
+          }}
           title={
             view === "settings"
               ? "Settings"
@@ -2572,9 +2772,11 @@ export default function App() {
                   ? "Jobs"
                   : view === "quotations"
                     ? "Quotations"
-                    : view === "calendar"
-                      ? "Calendar"
-                      : "Dashboard"
+                    : view === "invoices"
+                      ? "Invoices"
+                      : view === "calendar"
+                        ? "Calendar"
+                        : "Dashboard"
           }
           subtitle={
             view === "settings"
@@ -2585,9 +2787,11 @@ export default function App() {
                   ? "Plan, schedule and track work from start to finish."
                   : view === "quotations"
                     ? "Create, send and track professional quotations."
-                    : view === "calendar"
-                      ? "Plan jobs and spot scheduling conflicts."
-                      : "Good morning, John — here’s what’s happening today."
+                    : view === "invoices"
+                      ? "Create, track payments and follow up overdue invoices."
+                      : view === "calendar"
+                        ? "Plan jobs and spot scheduling conflicts."
+                        : "Good morning, John — here’s what’s happening today."
           }
         />
         {view === "settings" ? (
@@ -2598,6 +2802,15 @@ export default function App() {
           <JobsPage />
         ) : view === "quotations" ? (
           <QuotationsPage />
+        ) : view === "invoices" ? (
+          <InvoicesPage
+            renderIcon={(name, size) => <Icon name={name} size={size} />}
+            renderDocumentPaper={(props) => <QuotePaper {...props} />}
+            renderLineItemsEditor={(props) => <LineItemRowsEditor {...props} />}
+            startCreateOpen={invoiceCreateTrigger}
+            onConsumeStartCreate={() => setInvoiceCreateTrigger(false)}
+            onNavigateToJobs={() => setView("jobs")}
+          />
         ) : view === "calendar" ? (
           <CalendarPage
             renderIcon={(name, size) => <Icon name={name} size={size} />}
@@ -2617,7 +2830,11 @@ export default function App() {
           </section>
           <section className="money-grid" aria-label="Money overview">
             {money.map((item) => (
-              <MoneyCard item={item} key={item.label} />
+              <MoneyCard
+                item={item}
+                key={item.label}
+                onOpenInvoices={() => setView("invoices")}
+              />
             ))}
           </section>
           <div className="dashboard-grid primary-grid">
